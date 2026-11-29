@@ -1,0 +1,3564 @@
+# The concepts of statistical learning, following the chapters of ISLP. One record per concept; this
+# file drives the spec cards in chapters, the Map, the Method Finder, the Workflow Builder, the search
+# index and /assets/data/concepts.json.
+#
+#  kind:    model | method | algorithm | concept | diagnostic | metric | test
+#  tasks:   reg (quantitative) · cls (binary) · multi (several classes) · count · surv · uns · test · any
+#  flex:    0 rigid · 1 moderate · 2 flexible · 3 very flexible          (omit for non-models)
+#  interp:  0 black box · 1 partly · 2 interpretable · 3 highly interpretable
+#  goals:   pred · infer · explore            — what the concept is good for
+#  regimes: small (n in the hundreds) · large (n ≫ 10⁴) · highdim (p ≥ n)   — where it works well
+#  bad:     regimes where it fails
+#  data:    tabular · image · text · seq · any
+#  shape:   linear · smooth · complex         — relationships it can represent
+#  stage:   0 frame · 1 prepare · 2 explore & reduce · 3 fit · 4 tune · 5 assess · 6 interpret & infer
+#  sec:     the ISLP section that develops it (Python edition, 2023)
+#  eq:      key formula, TeX between $…$ (single-quoted so backslashes stay literal)
+
+# ================================================================ foundations (ch 2)
+- id: fmodel
+  n: 1
+  sym: Fx
+  name: "The model Y = f(X) + ε"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.1"
+  kind: concept
+  year: "1886"
+  ref: "Galton, 1886 — regression towards the mean"
+  url: "https://doi.org/10.2307/2841583"
+  what: "Every supervised method on this map estimates one unknown function f that links predictors X to a response Y, up to an irreducible error ε with mean zero that no model can remove."
+  eq: '$Y = f(X) + \varepsilon,\quad \mathbb{E}[\varepsilon] = 0,\quad \mathbb{E}\big[(Y-\hat Y)^2\big] = \underbrace{[f(X)-\hat f(X)]^2}_{\text{reducible}} + \underbrace{\mathrm{Var}(\varepsilon)}_{\text{irreducible}}$'
+  tasks: [any]
+  good: "Separating the error a better model can remove from the error nothing can remove"
+  watch: "Var(ε) is a floor on test error; a model that beats it on training data has memorised noise"
+  with: [predinf, mse, biasvar]
+  vs: []
+  py: ["numpy"]
+  goals: [pred, infer]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: predinf
+  n: 2
+  sym: Pi
+  name: "Prediction vs inference"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.1.1"
+  kind: concept
+  year: "2001"
+  ref: "Breiman, 2001 — Statistical Modeling: The Two Cultures"
+  url: "https://doi.org/10.1214/ss/1009213726"
+  what: "Two reasons to estimate f. For prediction, f̂ may be a black box as long as Ŷ is accurate. For inference, we need to know which predictors matter, by how much and in which direction — so f̂ must be readable."
+  tasks: [any]
+  good: "Deciding up front whether accuracy or explanation is the deliverable — it changes the method"
+  watch: "A model that predicts well can still give misleading coefficients (collinearity, confounding)"
+  with: [flexint, fmodel, se]
+  vs: []
+  py: ["statsmodels (inference)", "scikit-learn (prediction)"]
+  goals: [pred, infer]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: param
+  n: 3
+  sym: Pn
+  name: "Parametric vs non-parametric"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.1.2"
+  kind: concept
+  year: "1951"
+  ref: "Fix & Hodges, 1951 — the first non-parametric discriminant"
+  url: "https://www.jstor.org/stable/1403797"
+  what: "Parametric methods assume a form for f (say, linear) and estimate a few parameters; non-parametric methods let the data shape f, needing far more observations but avoiding a wrong assumed form."
+  eq: '$\text{parametric: } f(X)\approx\beta_0+\beta_1X_1+\cdots+\beta_pX_p \qquad \text{non-parametric: } \hat f \text{ smooth, close to the data}$'
+  tasks: [any]
+  good: "Choosing how much structure to impose given how much data you have"
+  watch: "A wrong parametric form gives biased answers no matter how large n grows"
+  with: [ols, knn, smspline]
+  vs: []
+  py: ["scikit-learn"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: flexint
+  n: 4
+  sym: Fl
+  name: "Flexibility vs interpretability"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.1.3"
+  kind: concept
+  year: "2013"
+  ref: "James, Witten, Hastie & Tibshirani — ISLR, 2013"
+  url: "https://www.statlearning.com/"
+  what: "Methods line up from rigid and readable (lasso, least squares) to flexible and opaque (boosting, SVMs, deep networks). More flexibility can fit more shapes of f — and more noise."
+  tasks: [any]
+  good: "Placing any method on one axis before you fit it"
+  watch: "The most flexible method is often not the most accurate one on new data"
+  with: [biasvar, predinf]
+  vs: []
+  py: ["—"]
+  goals: [pred, infer]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: supuns
+  n: 5
+  sym: Su
+  name: "Supervised vs unsupervised"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.1.4"
+  kind: concept
+  year: "1959"
+  ref: "Samuel, 1959; the term ‘unsupervised’ from pattern recognition"
+  url: "https://doi.org/10.1147/rd.33.0210"
+  what: "Supervised learning has a response yᵢ for every xᵢ and learns to predict it. Unsupervised learning has only the xᵢ and looks for structure — groups, directions, low-dimensional summaries. Semi-supervised learning sits between."
+  tasks: [any]
+  good: "Recognising when there is no answer key — and so no test error to compute"
+  watch: "Unsupervised results cannot be checked against a truth; validate them for stability instead"
+  with: [pca, kmeans, regcls]
+  vs: []
+  py: ["sklearn.cluster", "sklearn.decomposition"]
+  goals: [pred, explore]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: regcls
+  n: 6
+  sym: Rv
+  name: "Regression vs classification"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.1.5"
+  kind: concept
+  year: "1936"
+  ref: "Fisher, 1936 — The Use of Multiple Measurements in Taxonomic Problems"
+  url: "https://doi.org/10.1111/j.1469-1809.1936.tb02137.x"
+  what: "A quantitative response makes a regression problem; a qualitative (categorical) response makes a classification problem. Many methods do both, and many classifiers first estimate a probability — a regression on [0, 1]."
+  tasks: [reg, cls]
+  good: "Picking the loss: squared error for numbers, misclassification or log-loss for classes"
+  watch: "Coding classes as 1, 2, 3 and running regression imposes an order and spacing that may not exist"
+  with: [logit, ols]
+  vs: []
+  py: ["scikit-learn"]
+  goals: [pred, infer]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: mse
+  n: 7
+  sym: Ms
+  name: "Training vs test error"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.2.1"
+  kind: metric
+  year: "1931"
+  ref: "Larson, 1931 — the shrinkage of R² on new data"
+  url: "https://doi.org/10.1037/h0072400"
+  what: "Mean squared error on the data used to fit f̂ always falls as flexibility grows; MSE on new data falls, then rises. Only the second measures what we care about."
+  eq: '$\mathrm{MSE}_{\text{train}}=\frac1n\sum_{i=1}^n\big(y_i-\hat f(x_i)\big)^2 \qquad \mathrm{MSE}_{\text{test}}=\mathrm{Ave}\big(y_0-\hat f(x_0)\big)^2$'
+  tasks: [reg]
+  good: "Detecting overfitting: a large gap between training and test error"
+  watch: "Reporting training error as if it were performance — the most common mistake in the field"
+  with: [biasvar, kfold, valset]
+  vs: []
+  py: ["sklearn.metrics.mean_squared_error"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 5
+
+- id: biasvar
+  n: 8
+  sym: Bv
+  name: "Bias–variance trade-off"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.2.2"
+  kind: concept
+  year: "1992"
+  ref: "Geman, Bienenstock & Doursat, 1992"
+  url: "https://doi.org/10.1162/neco.1992.4.1.1"
+  what: "Expected test error at a point splits into the variance of f̂ across training sets, its squared bias, and the irreducible error. Flexibility trades bias for variance; the U-shaped test curve is the sum."
+  eq: '$\mathbb{E}\big(y_0-\hat f(x_0)\big)^2=\mathrm{Var}\big(\hat f(x_0)\big)+\big[\mathrm{Bias}\,\hat f(x_0)\big]^2+\mathrm{Var}(\varepsilon)$'
+  tasks: [any]
+  good: "Explaining why every method has a tuning knob, and why the best setting is in the middle"
+  watch: "Over-parameterised networks can show a second descent past the interpolation point (§10.8)"
+  with: [mse, flexint, ddescent, kfold]
+  vs: []
+  py: ["numpy (simulate many training sets)"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 4
+
+- id: bayes
+  n: 9
+  sym: By
+  name: "Bayes classifier & Bayes error"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.2.3"
+  kind: concept
+  year: "1763"
+  ref: "Bayes, 1763 (posthumous) — An Essay towards Solving a Problem in the Doctrine of Chances"
+  url: "https://doi.org/10.1098/rstl.1763.0053"
+  what: "If the conditional class probabilities were known, assigning each x to its most probable class would give the lowest possible error rate — the Bayes error. Every classifier is an attempt to approximate it."
+  eq: '$\hat y(x_0)=\arg\max_j\Pr(Y=j\mid X=x_0),\qquad \text{Bayes error}=1-\mathbb{E}\Big[\max_j\Pr(Y=j\mid X)\Big]$'
+  tasks: [cls, multi]
+  good: "A gold standard in simulations, and the analogue of irreducible error for classification"
+  watch: "Unknowable for real data — you can only estimate how far you are from it"
+  with: [knn, lda, logit]
+  vs: []
+  py: ["—"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+- id: knn
+  n: 10
+  sym: Kn
+  name: "K-nearest neighbours"
+  fam: found
+  ch: 02_statistical_learning
+  sec: "2.2.3"
+  kind: model
+  year: "1951"
+  ref: "Fix & Hodges, 1951; Cover & Hart, 1967"
+  url: "https://doi.org/10.1109/TIT.1967.1053964"
+  what: "Classify (or predict) x₀ from the K training points closest to it: the majority class, or the average response. K = 1 is maximally flexible; large K is smooth and nearly constant."
+  eq: '$\Pr(Y=j\mid X=x_0)\approx\frac1K\sum_{i\in\mathcal N_0}I(y_i=j)$'
+  tasks: [cls, multi, reg]
+  flex: 3
+  interp: 1
+  tune: "K (by cross-validation); the distance metric"
+  assume: "Nearby points have similar responses; predictors on comparable scales"
+  good: "Strongly non-linear boundaries with few predictors and plenty of data; no training step"
+  watch: "Scale predictors first; collapses in high dimensions (curse of dimensionality); slow prediction for large n"
+  with: [standardize, kfold, bayes]
+  vs: [logit, lda]
+  py: ["sklearn.neighbors.KNeighborsClassifier", "KNeighborsRegressor"]
+  goals: [pred]
+  regimes: [small, large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [smooth, complex]
+  stage: 3
+
+- id: curse
+  n: 11
+  sym: Cd
+  name: "Curse of dimensionality"
+  fam: found
+  ch: 03_linear_regression
+  sec: "3.5"
+  kind: concept
+  year: "1961"
+  ref: "Bellman, 1961 — Adaptive Control Processes"
+  url: "https://doi.org/10.1515/9781400874668"
+  what: "As p grows, the volume of the predictor space explodes, so a fixed number of points becomes sparse: the K nearest neighbours of x₀ are no longer near it, and local methods lose their footing."
+  eq: '$\text{edge of a cube holding fraction } r \text{ of uniform data in } p \text{ dims} = r^{1/p}\quad(r=0.1,\ p=10 \Rightarrow 0.79)$'
+  tasks: [any]
+  good: "Explaining why parametric structure (linearity, additivity) earns its keep when p is large"
+  watch: "Adding weak predictors to KNN or local regression usually makes it worse"
+  with: [knn, knnreg, loess, gam]
+  vs: []
+  py: ["numpy"]
+  goals: [pred]
+  regimes: [highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 0
+
+# ================================================================ linear regression (ch 3)
+- id: ols
+  n: 12
+  sym: Ls
+  name: "Least squares (simple linear regression)"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.1.1"
+  kind: model
+  year: "1805"
+  ref: "Legendre, 1805; Gauss, 1809"
+  url: "https://archive.org/details/nouvellesmthode00legegoog"
+  what: "Fit a straight line by choosing the intercept and slope that minimise the residual sum of squares. Closed form, unbiased under the linear model, and the reference every other method is compared to."
+  eq: '$\hat\beta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},\qquad \hat\beta_0=\bar y-\hat\beta_1\bar x$'
+  tasks: [reg]
+  flex: 0
+  interp: 3
+  tune: "nothing — but the choice of predictors and transformations"
+  assume: "Linear mean, uncorrelated errors with constant variance; normal errors for exact t and F tests"
+  good: "Inference: coefficients, standard errors, confidence intervals and tests in closed form"
+  watch: "Sensitive to outliers and high-leverage points; no unique solution when p ≥ n"
+  with: [se, r2, resid, leverage]
+  vs: [knnreg, ridge]
+  py: ["statsmodels.api.OLS", "sklearn.linear_model.LinearRegression"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: se
+  n: 13
+  sym: Se
+  name: "Standard errors & confidence intervals"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.1.2"
+  kind: concept
+  year: "1908"
+  ref: "Student (Gosset), 1908 — The Probable Error of a Mean"
+  url: "https://doi.org/10.1093/biomet/6.1.1"
+  what: "A standard error measures how much an estimate would vary across repeated samples. Under the linear model, β̂ ± 2·SE(β̂) covers the true β about 95 % of the time."
+  eq: '$\mathrm{SE}(\hat\beta_1)^2=\frac{\sigma^2}{\sum_i(x_i-\bar x)^2},\qquad \hat\beta_1\pm t_{0.975,\,n-2}\cdot\mathrm{SE}(\hat\beta_1)$'
+  tasks: [reg, cls, count]
+  good: "Saying how sure you are, not just what the estimate is"
+  watch: "Formula SEs assume the model; when errors are heteroscedastic or correlated, use robust or bootstrap SEs"
+  with: [ttest, bootstrap, ols]
+  vs: []
+  py: ["statsmodels: results.bse, results.conf_int()"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear]
+  stage: 6
+
+- id: ttest
+  n: 14
+  sym: Tt
+  name: "t-statistic for a coefficient"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.1.2"
+  kind: test
+  year: "1908"
+  ref: "Student, 1908; Fisher, 1925"
+  url: "https://doi.org/10.1093/biomet/6.1.1"
+  what: "To test H₀: β₁ = 0, divide the estimate by its standard error. Under H₀ (and normal errors) the ratio has a t distribution with n − p − 1 degrees of freedom; a large |t| gives a small p-value."
+  eq: '$t=\frac{\hat\beta_1-0}{\mathrm{SE}(\hat\beta_1)}\ \sim\ t_{n-p-1}\ \text{ under } H_0$'
+  tasks: [reg, cls, count]
+  good: "Asking whether one predictor matters, given the others in the model"
+  watch: "With many predictors, about 5 % of p-values fall below 0.05 by chance — see multiple testing"
+  with: [se, ftest, hyptest]
+  vs: [ftest]
+  py: ["statsmodels: results.tvalues, results.pvalues"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: r2
+  n: 15
+  sym: R2
+  name: "RSE and R²"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.1.3"
+  kind: metric
+  year: "1921"
+  ref: "Wright, 1921 — Correlation and Causation (coefficient of determination)"
+  url: "https://www.jstor.org/stable/i225447"
+  what: "The residual standard error is the typical size of a residual, in the units of Y. R² is the fraction of the variance of Y that the model explains — between 0 and 1, and in simple regression equal to the squared correlation."
+  eq: '$\mathrm{RSE}=\sqrt{\tfrac{1}{n-p-1}\mathrm{RSS}},\qquad R^2=1-\frac{\mathrm{RSS}}{\mathrm{TSS}},\ \ \mathrm{TSS}=\sum_i(y_i-\bar y)^2$'
+  tasks: [reg]
+  good: "Summarising lack of fit in absolute (RSE) and relative (R²) terms"
+  watch: "Training R² never decreases when you add a predictor — use adjusted R², Cp, BIC or CV to compare models"
+  with: [ols, mlr, adjr2]
+  vs: [adjr2]
+  py: ["statsmodels: results.rsquared", "sklearn.metrics.r2_score"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 5
+
+- id: mlr
+  n: 16
+  sym: Mr
+  name: "Multiple linear regression"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.2"
+  kind: model
+  year: "1809"
+  ref: "Gauss, 1809; Yule, 1897 (partial regression)"
+  url: "https://doi.org/10.2307/2979746"
+  what: "Regress Y on several predictors at once. Each coefficient is the change in mean Y per unit of its predictor holding the others fixed — which can differ sharply, even in sign, from the simple-regression slope."
+  eq: '$\hat\beta=(X^\top X)^{-1}X^\top y,\qquad \hat y = X\hat\beta = Hy,\ \ H=X(X^\top X)^{-1}X^\top$'
+  tasks: [reg]
+  flex: 0
+  interp: 3
+  tune: "which predictors, interactions and transformations to include"
+  assume: "Linear and additive mean; errors uncorrelated, constant variance"
+  good: "Adjusting for confounders; fast, stable, fully interpretable"
+  watch: "Collinear predictors inflate standard errors; p ≥ n has no unique fit"
+  with: [ftest, dummy, interact, vif]
+  vs: [ridge, lasso, knnreg]
+  py: ["statsmodels.formula.api.ols", "ISLP.models.ModelSpec"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: ftest
+  n: 17
+  sym: Ft
+  name: "F-statistic"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.2.2"
+  kind: test
+  year: "1925"
+  ref: "Fisher, 1925 — Statistical Methods for Research Workers"
+  url: "https://psychclassics.yorku.ca/Fisher/Methods/"
+  what: "Tests whether any of a group of coefficients is non-zero, comparing the drop in RSS from adding them to the residual variance. Unlike a scan of individual t-tests, it holds its 5 % level however many predictors there are."
+  eq: '$F=\frac{(\mathrm{TSS}-\mathrm{RSS})/p}{\mathrm{RSS}/(n-p-1)}\ \sim\ F_{p,\,n-p-1}\ \text{ under } H_0:\beta_1=\cdots=\beta_p=0$'
+  tasks: [reg]
+  good: "Is there any relationship at all? Does this block of dummies (or interactions) matter?"
+  watch: "Only valid for nested models fitted to the same data; requires n > p"
+  with: [mlr, ttest, dummy]
+  vs: [ttest]
+  py: ["statsmodels: results.fvalue", "statsmodels.stats.anova.anova_lm"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: dummy
+  n: 18
+  sym: Dm
+  name: "Qualitative predictors (dummy variables)"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.3.1"
+  kind: method
+  year: "1957"
+  ref: "Suits, 1957 — Use of Dummy Variables in Regression Equations"
+  url: "https://doi.org/10.1080/01621459.1957.10501412"
+  what: "A factor with K levels enters as K − 1 indicator columns; the omitted level is the baseline and each coefficient is a difference from it. One-hot encoding (all K columns) is the same idea without an intercept."
+  eq: '$x_{ik}=\begin{cases}1 & \text{if observation } i \text{ is in level } k\\0&\text{otherwise}\end{cases},\quad k=2,\dots,K$'
+  tasks: [reg, cls, count, surv]
+  good: "Putting categories (region, brand, sex, month) into any linear-type model"
+  watch: "Individual dummy p-values depend on the baseline; test the factor as a whole with an F-test"
+  with: [mlr, ftest, interact]
+  vs: []
+  py: ["pandas.get_dummies", "sklearn.preprocessing.OneHotEncoder", "ISLP.models.ModelSpec"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 1
+
+- id: interact
+  n: 19
+  sym: Ix
+  name: "Interactions & the hierarchical principle"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.3.2"
+  kind: method
+  year: "1926"
+  ref: "Fisher, 1926 — factorial designs and interaction"
+  url: "https://doi.org/10.23637/rothamsted.8v61q"
+  what: "Add a product term X₁X₂ when the effect of one predictor depends on the level of another (synergy). Keep the main effects whenever the interaction is in the model, even if their p-values are large."
+  eq: '$Y=\beta_0+\beta_1X_1+\beta_2X_2+\beta_3X_1X_2+\varepsilon\ \Rightarrow\ \frac{\partial\mathbb{E}Y}{\partial X_1}=\beta_1+\beta_3X_2$'
+  tasks: [reg, cls, count]
+  good: "Relaxing additivity while staying interpretable"
+  watch: "The number of possible interactions grows as p²; trees and boosting find them automatically"
+  with: [mlr, dummy, poly]
+  vs: [regtree]
+  py: ["statsmodels formula 'y ~ x1 * x2'", "ISLP.models.ModelSpec([('x1', 'x2')])"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 1
+
+- id: resid
+  n: 20
+  sym: Rp
+  name: "Residual plots"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.3.3"
+  kind: diagnostic
+  year: "1968"
+  ref: "Anscombe & Tukey, 1963; Anscombe, 1973 (the quartet)"
+  url: "https://doi.org/10.2307/2682899"
+  what: "Plot residuals against fitted values. A curve means the mean is non-linear; a funnel means the error variance grows with the mean (heteroscedasticity). A structureless band is what a good fit looks like."
+  tasks: [reg]
+  good: "Seeing in one plot what summary statistics hide"
+  watch: "Fix curvature with transformations or splines; fix funnels with log/√Y or weighted least squares"
+  with: [ols, leverage, corrErr]
+  vs: []
+  py: ["matplotlib: ax.scatter(results.fittedvalues, results.resid)"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 5
+
+- id: corrErr
+  n: 21
+  sym: Ac
+  name: "Correlated errors"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.3.3"
+  kind: diagnostic
+  year: "1950"
+  ref: "Durbin & Watson, 1950"
+  url: "https://doi.org/10.1093/biomet/37.3-4.409"
+  what: "Standard errors assume each error is independent. Errors that track each other — over time (autocorrelation), within families or clusters — make the data worth less than n independent points, so SEs are too small and intervals too narrow."
+  tasks: [reg, cls]
+  good: "Spotting time-series and clustered data that need different methods"
+  watch: "Plot residuals in time order; use autoregressive models, mixed models or cluster-robust SEs"
+  with: [resid, arts]
+  vs: []
+  py: ["statsmodels.stats.stattools.durbin_watson"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular, seq]
+  shape: [linear]
+  stage: 5
+
+- id: leverage
+  n: 22
+  sym: Lv
+  name: "Outliers, leverage & studentized residuals"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.3.3"
+  kind: diagnostic
+  year: "1977"
+  ref: "Cook, 1977 — Detection of Influential Observation in Linear Regression"
+  url: "https://doi.org/10.1080/00401706.1977.10489493"
+  what: "An outlier has an unusual y for its x; a high-leverage point has an unusual x. Points with both pull the fitted line toward themselves. Leverage hᵢ is the diagonal of the hat matrix; studentized residuals beyond ±3 flag outliers."
+  eq: '$h_i=\frac1n+\frac{(x_i-\bar x)^2}{\sum_j(x_j-\bar x)^2},\qquad \bar h=\frac{p+1}{n},\qquad D_i=\frac{r_i^2}{p+1}\cdot\frac{h_i}{1-h_i}$'
+  tasks: [reg]
+  good: "Finding the few observations your conclusions depend on"
+  watch: "Investigate, do not silently delete: an outlier is often a data error or a missing predictor"
+  with: [resid, ols, loocv]
+  vs: []
+  py: ["statsmodels: results.get_influence().hat_matrix_diag, .cooks_distance"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 5
+
+- id: vif
+  n: 23
+  sym: Vf
+  name: "Collinearity & VIF"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.3.3"
+  kind: diagnostic
+  year: "1970"
+  ref: "Marquardt, 1970 — the variance inflation factor"
+  url: "https://doi.org/10.1080/00401706.1970.10488699"
+  what: "When predictors are nearly linear combinations of each other, their separate effects cannot be told apart: coefficients swing wildly and SEs inflate. The VIF measures how much a coefficient’s variance is inflated by the others."
+  eq: '$\mathrm{VIF}(\hat\beta_j)=\frac{1}{1-R^2_{X_j\mid X_{-j}}}\qquad(\ge 1;\ >5\text{–}10 \text{ is a warning})$'
+  tasks: [reg, cls, count]
+  good: "Explaining insignificant coefficients in a model with a high F-statistic"
+  watch: "Collinearity barely hurts prediction; it ruins interpretation. Drop, combine, or regularize (ridge)"
+  with: [mlr, ridge, pcr]
+  vs: []
+  py: ["statsmodels.stats.outliers_influence.variance_inflation_factor"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 5
+
+- id: predint
+  n: 24
+  sym: Ci
+  name: "Confidence vs prediction intervals"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.2.2"
+  kind: concept
+  year: "1937"
+  ref: "Neyman, 1937 — confidence intervals"
+  url: "https://doi.org/10.1098/rsta.1937.0005"
+  what: "A confidence interval brackets the mean response f(x₀); a prediction interval brackets one new observation y₀ = f(x₀) + ε, so it is always wider — it adds the irreducible error."
+  eq: '$\hat y_0\pm t\,\hat\sigma\sqrt{x_0^\top(X^\top X)^{-1}x_0}\quad\text{vs.}\quad \hat y_0\pm t\,\hat\sigma\sqrt{1+x_0^\top(X^\top X)^{-1}x_0}$'
+  tasks: [reg]
+  good: "Answering ‘average sales in cities like this’ vs ‘sales in this one city’"
+  watch: "Both assume the model is right; extrapolating beyond the data widens the truth, not the formula"
+  with: [se, mlr]
+  vs: []
+  py: ["statsmodels: results.get_prediction(X0).summary_frame()"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: knnreg
+  n: 25
+  sym: Kr
+  name: "KNN regression vs linear regression"
+  fam: lin
+  ch: 03_linear_regression
+  sec: "3.5"
+  kind: model
+  year: "1977"
+  ref: "Stone, 1977 — Consistent Nonparametric Regression"
+  url: "https://doi.org/10.1214/aos/1176343886"
+  what: "Average the responses of the K nearest training points. It wins when f is far from linear and p is small; least squares wins when f is close to linear — and almost always once p is moderate, because neighbours stop being near."
+  eq: '$\hat f(x_0)=\frac1K\sum_{x_i\in\mathcal N_0}y_i$'
+  tasks: [reg]
+  flex: 3
+  interp: 0
+  tune: "K"
+  assume: "Smoothness; few predictors on comparable scales"
+  good: "A model-free baseline that shows how much structure least squares is buying"
+  watch: "Curse of dimensionality: with p = 10 and n = 100 it usually loses to least squares even when f is non-linear"
+  with: [standardize, kfold, curse]
+  vs: [ols, mlr]
+  py: ["sklearn.neighbors.KNeighborsRegressor"]
+  goals: [pred]
+  regimes: [small, large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [smooth, complex]
+  stage: 3
+
+# ================================================================ classification & GLMs (ch 4)
+- id: logit
+  n: 26
+  sym: Lg
+  name: "Logistic regression"
+  fam: cls
+  ch: 04_classification
+  sec: "4.3"
+  kind: model
+  year: "1958"
+  ref: "Cox, 1958 — The Regression Analysis of Binary Sequences"
+  url: "https://doi.org/10.1111/j.2517-6161.1958.tb00292.x"
+  what: "Model the probability of the positive class with the logistic function, so the log-odds are linear in X. Probabilities stay in [0, 1], coefficients are log odds ratios, and the fit is by maximum likelihood."
+  eq: '$p(X)=\frac{e^{\beta_0+\beta_1X_1+\cdots+\beta_pX_p}}{1+e^{\beta_0+\beta_1X_1+\cdots+\beta_pX_p}}\iff\log\frac{p(X)}{1-p(X)}=\beta_0+\beta^\top X$'
+  tasks: [cls]
+  flex: 0
+  interp: 3
+  tune: "predictors; a penalty λ if regularized"
+  assume: "Log-odds linear in X; independent observations"
+  good: "Interpretable odds ratios with standard errors; well-calibrated probabilities"
+  watch: "Coefficients blow up under perfect separation; unstable when classes are well separated or n is small"
+  with: [mle, confmat, roc, lasso]
+  vs: [lda, nbayes, svc]
+  py: ["statsmodels.api.GLM(family=Binomial())", "sklearn.linear_model.LogisticRegression"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 3
+
+- id: mle
+  n: 27
+  sym: Ml
+  name: "Maximum likelihood"
+  fam: cls
+  ch: 04_classification
+  sec: "4.3.2"
+  kind: concept
+  year: "1922"
+  ref: "Fisher, 1922 — On the Mathematical Foundations of Theoretical Statistics"
+  url: "https://doi.org/10.1098/rsta.1922.0009"
+  what: "Choose the parameters that make the observed data most probable. For a linear model with Gaussian errors this is least squares; for logistic, Poisson and Cox models it is the general recipe."
+  eq: '$\ell(\beta_0,\beta_1)=\prod_{i:\,y_i=1}p(x_i)\prod_{i^\prime:\,y_{i^\prime}=0}\big(1-p(x_{i^\prime})\big)$'
+  tasks: [any]
+  good: "A single principle that yields estimates, standard errors (from curvature) and deviance"
+  watch: "Can diverge (separation) or overfit with many parameters — add a penalty"
+  with: [logit, poisson, glm, cox]
+  vs: [ols]
+  py: ["statsmodels (all GLMs)", "scipy.optimize.minimize"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear]
+  stage: 3
+
+- id: confound
+  n: 28
+  sym: Cf
+  name: "Confounding"
+  fam: cls
+  ch: 04_classification
+  sec: "4.3.4"
+  kind: concept
+  year: "1951"
+  ref: "Simpson, 1951 — The Interpretation of Interaction in Contingency Tables"
+  url: "https://doi.org/10.1111/j.2517-6161.1951.tb00088.x"
+  what: "A predictor can look harmful on its own and helpful once a correlated predictor is held fixed — the coefficient answers a different question in each model. Students default more often overall but less often at a given balance."
+  tasks: [any]
+  good: "Reading multiple-regression coefficients as ‘holding the others fixed’"
+  watch: "No amount of data removes confounding by a variable you did not measure"
+  with: [mlr, logit]
+  vs: []
+  py: ["compare simple vs multiple fits"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: multinom
+  n: 29
+  sym: Mn
+  name: "Multinomial logistic & softmax"
+  fam: cls
+  ch: 04_classification
+  sec: "4.3.5"
+  kind: model
+  year: "1969"
+  ref: "Theil, 1969 — A Multinomial Extension of the Linear Logit Model"
+  url: "https://doi.org/10.2307/2525642"
+  what: "Extend logistic regression to K classes: one linear score per class, turned into probabilities by the softmax. Only differences between class coefficients are identified, so either fix a baseline class or use all K with a penalty."
+  eq: '$\Pr(Y=k\mid X=x)=\frac{e^{\beta_{k0}+\beta_k^\top x}}{\sum_{l=1}^K e^{\beta_{l0}+\beta_l^\top x}}$'
+  tasks: [multi]
+  flex: 0
+  interp: 2
+  tune: "penalty λ if regularized"
+  assume: "Log-odds between any two classes linear in X"
+  good: "Several unordered classes with interpretable (relative) effects; the output layer of every classifier network"
+  watch: "Coefficients are relative to the baseline class — interpret contrasts, not single values"
+  with: [logit, mlp]
+  vs: [lda, ovo]
+  py: ["sklearn.linear_model.LogisticRegression (multinomial)", "statsmodels MNLogit"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 3
+
+- id: lda
+  n: 30
+  sym: Ld
+  name: "Linear discriminant analysis"
+  fam: cls
+  ch: 04_classification
+  sec: "4.4.1"
+  kind: model
+  year: "1936"
+  ref: "Fisher, 1936; Rao, 1948"
+  url: "https://doi.org/10.1111/j.1469-1809.1936.tb02137.x"
+  what: "Model each class as a Gaussian with its own mean and a common covariance, then flip with Bayes’ theorem. The log-ratio of posteriors is linear in x, so boundaries are linear — and the fit is stable even when classes are well separated."
+  eq: '$\delta_k(x)=x^\top\Sigma^{-1}\mu_k-\tfrac12\mu_k^\top\Sigma^{-1}\mu_k+\log\pi_k,\qquad \hat y=\arg\max_k\delta_k(x)$'
+  tasks: [cls, multi]
+  flex: 0
+  interp: 2
+  tune: "none (a shrinkage of Σ in regularized LDA)"
+  assume: "Gaussian predictors with equal covariance in every class"
+  good: "Small n, several classes, well-separated classes; also a supervised dimension reduction (K − 1 directions)"
+  watch: "Sensitive to non-Gaussian, skewed or categorical predictors"
+  with: [bayes, qda, confmat]
+  vs: [logit, qda, nbayes]
+  py: ["sklearn.discriminant_analysis.LinearDiscriminantAnalysis"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: qda
+  n: 31
+  sym: Qd
+  name: "Quadratic discriminant analysis"
+  fam: cls
+  ch: 04_classification
+  sec: "4.4.3"
+  kind: model
+  year: "1960"
+  ref: "Smith, 1947; reviewed by Friedman, 1989"
+  url: "https://doi.org/10.1080/01621459.1989.10478752"
+  what: "LDA with a separate covariance matrix per class. Discriminants become quadratic in x, so boundaries can curve — at the cost of Kp(p + 1)/2 covariance parameters."
+  eq: '$\delta_k(x)=-\tfrac12(x-\mu_k)^\top\Sigma_k^{-1}(x-\mu_k)-\tfrac12\log|\Sigma_k|+\log\pi_k$'
+  tasks: [cls, multi]
+  flex: 1
+  interp: 2
+  tune: "regularization between LDA and QDA (Friedman’s RDA)"
+  assume: "Gaussian predictors; enough data per class to estimate each Σₖ"
+  good: "Classes with genuinely different spreads or correlations; moderate n"
+  watch: "High variance when n per class is small relative to p²"
+  with: [lda, nbayes]
+  vs: [lda, logit]
+  py: ["sklearn.discriminant_analysis.QuadraticDiscriminantAnalysis"]
+  goals: [pred]
+  regimes: [large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: nbayes
+  n: 32
+  sym: Nb
+  name: "Naive Bayes"
+  fam: cls
+  ch: 04_classification
+  sec: "4.4.4"
+  kind: model
+  year: "1961"
+  ref: "Maron, 1961 — Automatic Indexing; Hand & Yu, 2001 (Idiot’s Bayes)"
+  url: "https://doi.org/10.1111/j.1751-5823.2001.tb00465.x"
+  what: "Assume the predictors are independent within each class, so each class density is a product of one-dimensional densities — Gaussian, kernel or a table for categorical predictors. Biased, but low variance."
+  eq: '$f_k(x)=f_{k1}(x_1)\times f_{k2}(x_2)\times\cdots\times f_{kp}(x_p),\qquad \Pr(Y=k\mid x)\propto\pi_kf_k(x)$'
+  tasks: [cls, multi]
+  flex: 1
+  interp: 2
+  tune: "density family per predictor; smoothing"
+  assume: "Conditional independence of predictors given the class"
+  good: "Large p relative to n, mixed predictor types, text (word counts); trains in one pass"
+  watch: "Probabilities are poorly calibrated even when the class ranking is good"
+  with: [lda, bow]
+  vs: [lda, logit]
+  py: ["sklearn.naive_bayes.GaussianNB", "MultinomialNB"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular, text]
+  shape: [smooth]
+  stage: 3
+
+- id: confmat
+  n: 33
+  sym: Cm
+  name: "Confusion matrix, sensitivity & specificity"
+  fam: cls
+  ch: 04_classification
+  sec: "4.4.2"
+  kind: metric
+  year: "1947"
+  ref: "Yerushalmy, 1947 — sensitivity and specificity in screening"
+  url: "https://doi.org/10.2307/4586294"
+  what: "Cross-tabulate predicted against true classes. Sensitivity (recall, true-positive rate) is the share of real positives caught; specificity the share of real negatives cleared. Overall accuracy hides both when classes are imbalanced."
+  eq: '$\text{sensitivity}=\frac{TP}{TP+FN},\quad\text{specificity}=\frac{TN}{TN+FP},\quad\text{precision}=\frac{TP}{TP+FP}$'
+  tasks: [cls, multi]
+  good: "Seeing which errors a classifier makes, not just how many"
+  watch: "A 97 % accurate classifier of a 3 % event may catch none of the events"
+  with: [roc, thresh, logit]
+  vs: []
+  py: ["sklearn.metrics.confusion_matrix", "ISLP.confusion_table"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 5
+
+- id: roc
+  n: 34
+  sym: Ro
+  name: "ROC curve & AUC"
+  fam: cls
+  ch: 04_classification
+  sec: "4.4.2"
+  kind: metric
+  year: "1954"
+  ref: "Peterson, Birdsall & Fox, 1954 (signal detection); Hanley & McNeil, 1982 (AUC)"
+  url: "https://doi.org/10.1148/radiology.143.1.7063747"
+  what: "Sweep the classification threshold and plot true-positive rate against false-positive rate. The area under the curve is the probability that a random positive scores higher than a random negative — threshold-free."
+  eq: '$\mathrm{AUC}=\Pr\big(\hat s(X^+)>\hat s(X^-)\big),\qquad 0.5=\text{chance},\ 1=\text{perfect ranking}$'
+  tasks: [cls]
+  good: "Comparing classifiers before anyone has chosen a threshold"
+  watch: "AUC ignores calibration and costs; with rare positives look at precision–recall too"
+  with: [confmat, thresh, cindex]
+  vs: []
+  py: ["sklearn.metrics.roc_curve", "roc_auc_score", "RocCurveDisplay"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 5
+
+- id: thresh
+  n: 35
+  sym: Th
+  name: "Decision threshold & unequal costs"
+  fam: cls
+  ch: 04_classification
+  sec: "4.4.2"
+  kind: concept
+  year: "1950"
+  ref: "Wald, 1950 — Statistical Decision Functions"
+  url: "https://archive.org/details/in.ernet.dli.2015.263184"
+  what: "Classifying at p̂ > 0.5 minimises the error rate; when a missed positive costs more than a false alarm, lower the threshold. The probability model stays the same — only the decision changes."
+  eq: '$\hat y=1\iff \hat p(x)>\frac{c_{FP}}{c_{FP}+c_{FN}}$'
+  tasks: [cls]
+  good: "Turning probabilities into actions that match the real costs of errors"
+  watch: "Choosing the threshold on the test set leaks — tune it by cross-validation"
+  with: [confmat, roc, logit]
+  vs: []
+  py: ["(probs > t).astype(int)", "sklearn.model_selection.TunedThresholdClassifierCV"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 4
+
+- id: gendisc
+  n: 36
+  sym: Gd
+  name: "Generative vs discriminative"
+  fam: cls
+  ch: 04_classification
+  sec: "4.5"
+  kind: concept
+  year: "2001"
+  ref: "Ng & Jordan, 2001 — On Discriminative vs. Generative Classifiers"
+  url: "https://papers.nips.cc/paper/2020-on-discriminative-vs-generative-classifiers-a-comparison-of-logistic-regression-and-naive-bayes"
+  what: "Generative classifiers (LDA, QDA, naive Bayes) model how X is distributed within each class and invert with Bayes’ theorem; discriminative ones (logistic, SVM, KNN) model Pr(Y | X) directly. Generative models need less data when their assumptions hold."
+  eq: '$\Pr(Y=k\mid X=x)=\frac{\pi_kf_k(x)}{\sum_l\pi_lf_l(x)}$'
+  tasks: [cls, multi]
+  good: "Predicting which classifier will win from n, p and how Gaussian the data look"
+  watch: "LDA and logistic regression share a linear form; they differ only in how the coefficients are estimated"
+  with: [lda, qda, nbayes, logit]
+  vs: []
+  py: ["—"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear, smooth]
+  stage: 0
+
+- id: poisson
+  n: 37
+  sym: Po
+  name: "Poisson regression"
+  fam: cls
+  ch: 04_classification
+  sec: "4.6.2"
+  kind: model
+  year: "1972"
+  ref: "Nelder & Wedderburn, 1972"
+  url: "https://doi.org/10.2307/2344614"
+  what: "For counts, model the log of the mean as linear in X. Predictions are always non-negative, the variance grows with the mean, and each coefficient multiplies the expected count by e^β per unit."
+  eq: '$Y\mid X\sim\mathrm{Poisson}(\lambda(X)),\qquad\log\lambda(X)=\beta_0+\beta_1X_1+\cdots+\beta_pX_p$'
+  tasks: [count]
+  flex: 0
+  interp: 3
+  tune: "predictors; offsets for exposure"
+  assume: "Mean equals variance; log-linear mean"
+  good: "Counts per hour, per patient, per region — with rate ratios as the readout"
+  watch: "Real counts are often overdispersed (variance > mean): use quasi-Poisson or negative binomial"
+  with: [glm, mle, dummy]
+  vs: [ols]
+  py: ["statsmodels.api.GLM(family=Poisson())", "sklearn.linear_model.PoissonRegressor"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: glm
+  n: 38
+  sym: Gl
+  name: "Generalized linear models"
+  fam: cls
+  ch: 04_classification
+  sec: "4.6.3"
+  kind: model
+  year: "1972"
+  ref: "Nelder & Wedderburn, 1972 — Generalized Linear Models"
+  url: "https://doi.org/10.2307/2344614"
+  what: "One template for linear, logistic and Poisson regression: a response from an exponential family, a link function η, and a linear predictor. Fit by iteratively reweighted least squares; compare fits by deviance."
+  eq: '$\eta\big(\mathbb{E}[Y\mid X]\big)=\beta_0+\beta_1X_1+\cdots+\beta_pX_p,\quad \eta=\text{identity},\ \text{logit},\ \log,\dots$'
+  tasks: [reg, cls, count]
+  flex: 0
+  interp: 3
+  tune: "link and family; predictors"
+  assume: "Correct family and link; independent observations"
+  good: "Responses that are binary, counts, positive and skewed (Gamma) — all with the same machinery"
+  watch: "Deviance-based tests assume the family; check dispersion"
+  with: [logit, poisson, mle]
+  vs: []
+  py: ["statsmodels.api.GLM", "statsmodels.formula.api.glm"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+# ================================================================ resampling (ch 5)
+- id: valset
+  n: 39
+  sym: Vs
+  name: "Validation set approach"
+  fam: res
+  ch: 05_resampling
+  sec: "5.1.1"
+  kind: method
+  year: "1974"
+  ref: "Stone, 1974 (discussion of the holdout method)"
+  url: "https://doi.org/10.1111/j.2517-6161.1974.tb00994.x"
+  what: "Split the data once into a training half and a validation half; fit on one, measure error on the other. Simple and honest — but the estimate depends heavily on which observations land in which half."
+  tasks: [any]
+  good: "Very large n, expensive models (one fit), a final untouched test set"
+  watch: "High variance across splits, and it overestimates error because the model sees only part of the data"
+  with: [mse, kfold]
+  vs: [kfold, loocv]
+  py: ["sklearn.model_selection.train_test_split"]
+  goals: [pred]
+  regimes: [large]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 5
+
+- id: loocv
+  n: 40
+  sym: Lo
+  name: "Leave-one-out cross-validation"
+  fam: res
+  ch: 05_resampling
+  sec: "5.1.2"
+  kind: method
+  year: "1974"
+  ref: "Stone, 1974; Allen, 1974 (PRESS)"
+  url: "https://doi.org/10.1111/j.2517-6161.1974.tb00994.x"
+  what: "Hold out each observation in turn, fit on the other n − 1, and average the n squared errors. Almost unbiased and deterministic; for least squares it costs a single fit thanks to the leverage shortcut."
+  eq: '$\mathrm{CV}_{(n)}=\frac1n\sum_{i=1}^n\Big(\frac{y_i-\hat y_i}{1-h_i}\Big)^2\quad\text{(least squares and linear smoothers)}$'
+  tasks: [any]
+  good: "Small n; any linear smoother where the shortcut applies"
+  watch: "High variance: the n fits are almost identical, so their errors are highly correlated"
+  with: [leverage, kfold, smspline]
+  vs: [kfold]
+  py: ["sklearn.model_selection.LeaveOneOut", "cross_val_score(cv=LeaveOneOut())"]
+  goals: [pred]
+  regimes: [small]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 5
+
+- id: kfold
+  n: 41
+  sym: Kf
+  name: "k-fold cross-validation"
+  fam: res
+  ch: 05_resampling
+  sec: "5.1.3"
+  kind: method
+  year: "1975"
+  ref: "Geisser, 1975 — The Predictive Sample Reuse Method"
+  url: "https://doi.org/10.1080/01621459.1975.10479865"
+  what: "Split the data into k folds; train on k − 1, test on the remaining one, rotate, and average. With k = 5 or 10 it balances bias (each model sees most of the data) and variance (the fits differ enough)."
+  eq: '$\mathrm{CV}_{(k)}=\frac1k\sum_{j=1}^k\mathrm{MSE}_j$'
+  tasks: [any]
+  good: "Choosing any tuning parameter — λ, K, depth, degree — and comparing methods"
+  watch: "Every data-dependent step (selection, scaling, imputation) must happen inside the folds"
+  with: [onese, leakage, lampath]
+  vs: [loocv, valset, cp]
+  py: ["sklearn.model_selection.KFold", "cross_val_score", "GridSearchCV"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 4
+
+- id: cvbv
+  n: 42
+  sym: Cb
+  name: "Bias–variance of k in cross-validation"
+  fam: res
+  ch: 05_resampling
+  sec: "5.1.4"
+  kind: concept
+  year: "1995"
+  ref: "Kohavi, 1995 — A Study of Cross-Validation and Bootstrap"
+  url: "https://www.ijcai.org/Proceedings/95-2/Papers/016.pdf"
+  what: "Small k trains each model on less data, so the CV estimate is pessimistic (biased upward); k = n is nearly unbiased but averages highly correlated errors, so it is variable. k = 5–10 is the empirical sweet spot."
+  tasks: [any]
+  good: "Choosing k sensibly, and knowing why repeated k-fold helps"
+  watch: "The CV curve’s minimum is what matters for tuning — its level can be off"
+  with: [kfold, loocv]
+  vs: []
+  py: ["sklearn.model_selection.RepeatedKFold"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 4
+
+- id: cverr
+  n: 43
+  sym: Cr
+  name: "Cross-validated error rate"
+  fam: res
+  ch: 05_resampling
+  sec: "5.1.5"
+  kind: metric
+  year: "1977"
+  ref: "Stone, 1977; Efron, 1983 (error rate of a prediction rule)"
+  url: "https://doi.org/10.1080/01621459.1983.10477973"
+  what: "For classification, cross-validate the misclassification rate (or the log-loss) exactly as MSE is for regression. Stratify the folds so each holds roughly the class proportions."
+  eq: '$\mathrm{CV}_{(k)}=\frac1k\sum_{j=1}^k\mathrm{Err}_j,\qquad \mathrm{Err}_j=\frac{1}{n_j}\sum_{i\in\text{fold }j}I(y_i\neq\hat y_i)$'
+  tasks: [cls, multi]
+  good: "Picking polynomial degree, K or the penalty for a classifier"
+  watch: "Error rate is a coarse, discontinuous score — log-loss or AUC distinguish models better"
+  with: [kfold, confmat]
+  vs: []
+  py: ["sklearn.model_selection.StratifiedKFold", "cross_val_score(scoring='accuracy')"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 4
+
+- id: bootstrap
+  n: 44
+  sym: Bs
+  name: "The bootstrap"
+  fam: res
+  ch: 05_resampling
+  sec: "5.2"
+  kind: method
+  year: "1979"
+  ref: "Efron, 1979 — Bootstrap Methods: Another Look at the Jackknife"
+  url: "https://doi.org/10.1214/aos/1176344552"
+  what: "Resample the n observations with replacement, recompute the statistic, repeat B times. The spread of the B replicates estimates the statistic’s standard error — for medians, ratios, fitted curves or anything without a formula."
+  eq: '$\mathrm{SE}_B(\hat\alpha)=\sqrt{\frac{1}{B-1}\sum_{r=1}^B\Big(\hat\alpha^{*r}-\frac1B\sum_{r^\prime=1}^B\hat\alpha^{*r^\prime}\Big)^2}$'
+  tasks: [any]
+  good: "Uncertainty when the textbook formula does not exist or its assumptions fail"
+  watch: "Resample the right unit (blocks for time series, clusters for grouped data); poor for extremes like the maximum"
+  with: [se, bagging, oob]
+  vs: [kfold]
+  py: ["numpy rng.choice(n, n, replace=True)", "sklearn.utils.resample", "scipy.stats.bootstrap"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 6
+
+- id: leakage
+  n: 45
+  sym: Dl
+  name: "Data leakage: cross-validation done right"
+  fam: res
+  ch: 05_resampling
+  sec: "5.1"
+  kind: concept
+  year: "2002"
+  ref: "Ambroise & McLachlan, 2002; Hastie, Tibshirani & Friedman, ESL §7.10.2"
+  url: "https://doi.org/10.1073/pnas.102102699"
+  what: "If any step that looks at the responses — screening predictors, choosing the subset, tuning — runs on all the data before cross-validation, the CV error is optimistic, sometimes absurdly. Beyond ISLP’s text, but the most expensive mistake in practice."
+  tasks: [any]
+  good: "Getting honest error estimates in p ≫ n problems"
+  watch: "Put every data-dependent step in a Pipeline and cross-validate the whole pipeline"
+  with: [kfold, highdim, forward]
+  vs: []
+  py: ["sklearn.pipeline.Pipeline", "cross_val_score(pipeline, X, y)"]
+  goals: [pred]
+  regimes: [small, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 5
+
+# ================================================================ subset selection (ch 6)
+- id: bestsub
+  n: 46
+  sym: Bb
+  name: "Best subset selection"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.1"
+  kind: method
+  year: "1974"
+  ref: "Furnival & Wilson, 1974 — Regressions by Leaps and Bounds"
+  url: "https://doi.org/10.1080/00401706.1974.10489231"
+  what: "For each size k, fit all (p choose k) models and keep the one with the lowest RSS; then choose among the p + 1 winners by Cp, BIC, adjusted R² or CV. Exhaustive — 2ᵖ fits."
+  eq: '$\mathcal M_k=\arg\min_{|S|=k}\mathrm{RSS}(S),\quad k=0,\dots,p;\ \ 2^p \text{ models in total}$'
+  tasks: [reg, cls]
+  flex: 0
+  interp: 3
+  tune: "subset size (by Cp, BIC, adjusted R² or CV)"
+  assume: "p small enough to enumerate (≈ 40 with branch-and-bound)"
+  good: "A small, readable model when p is modest"
+  watch: "The search overfits: with many models one fits the training data well by chance"
+  with: [cp, bic, adjr2, kfold]
+  vs: [forward, lasso]
+  py: ["itertools.combinations + statsmodels", "abess", "ISLP.models.sklearn_selected"]
+  goals: [infer, pred]
+  regimes: [small]
+  bad: [highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: forward
+  n: 47
+  sym: Fw
+  name: "Forward stepwise selection"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.2"
+  kind: algorithm
+  year: "1960"
+  ref: "Efroymson, 1960 — Multiple Regression Analysis"
+  url: "https://archive.org/details/mathematicalmeth0000ralst"
+  what: "Start from the intercept and add, one at a time, the predictor that most reduces RSS. Fits 1 + p(p + 1)/2 models instead of 2ᵖ, and works even when p > n (stopping before n)."
+  eq: '$\mathcal M_{k+1}=\mathcal M_k\cup\Big\{\arg\min_{j\notin\mathcal M_k}\mathrm{RSS}(\mathcal M_k\cup\{j\})\Big\}$'
+  tasks: [reg, cls]
+  flex: 0
+  interp: 3
+  tune: "number of steps (by Cp, BIC or CV)"
+  assume: "Greedy: an early choice is never revisited"
+  good: "Moderate to large p; a sequence of nested models to choose from"
+  watch: "Selecting predictors on all the data and then cross-validating only the final fit leaks"
+  with: [cp, bic, kfold, leakage]
+  vs: [bestsub, backward, lasso]
+  py: ["sklearn.feature_selection.SequentialFeatureSelector", "ISLP.models.Stepwise"]
+  goals: [infer, pred]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: backward
+  n: 48
+  sym: Bw
+  name: "Backward stepwise selection"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.2"
+  kind: algorithm
+  year: "1967"
+  ref: "Draper & Smith, 1966 — Applied Regression Analysis"
+  url: "https://doi.org/10.1002/9781118625590"
+  what: "Start from the full least-squares model and repeatedly drop the predictor whose removal hurts RSS least. Needs n > p, but sees every predictor in context from the start."
+  tasks: [reg, cls]
+  flex: 0
+  interp: 3
+  tune: "number of steps"
+  assume: "n > p so the full model can be fitted"
+  good: "Moderate p with n comfortably larger"
+  watch: "Fails when p ≥ n; like forward, it is greedy"
+  with: [cp, bic]
+  vs: [forward, bestsub]
+  py: ["SequentialFeatureSelector(direction='backward')"]
+  goals: [infer]
+  regimes: [small, large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: cp
+  n: 49
+  sym: Cp
+  name: "Mallows’ Cp & AIC"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.3"
+  kind: metric
+  year: "1973"
+  ref: "Mallows, 1973; Akaike, 1974"
+  url: "https://doi.org/10.1080/00401706.1973.10489103"
+  what: "Correct training RSS for the optimism of fitting d parameters by adding 2dσ̂². For least squares with Gaussian errors, Cp and AIC rank models identically; both estimate test MSE without refitting."
+  eq: '$C_p=\frac1n\big(\mathrm{RSS}+2d\hat\sigma^2\big),\qquad \mathrm{AIC}=-2\log L+2d$'
+  tasks: [reg, cls, count]
+  good: "Choosing a model size cheaply when n is large and the model family is right"
+  watch: "Needs an estimate σ̂² from a big model (so n > p); tends to pick larger models than BIC"
+  with: [bic, adjr2, bestsub]
+  vs: [kfold, bic]
+  py: ["statsmodels: results.aic", "sklearn.linear_model.LassoLarsIC(criterion='aic')"]
+  goals: [pred]
+  regimes: [large]
+  data: [tabular]
+  shape: [linear]
+  stage: 4
+
+- id: bic
+  n: 50
+  sym: Bi
+  name: "BIC"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.3"
+  kind: metric
+  year: "1978"
+  ref: "Schwarz, 1978 — Estimating the Dimension of a Model"
+  url: "https://doi.org/10.1214/aos/1176344136"
+  what: "Like Cp but with a log(n) penalty per parameter, derived from Bayesian model comparison. Since log n > 2 for n > 7, BIC prefers smaller models — and picks the true model as n → ∞ if it is in the list."
+  eq: '$\mathrm{BIC}=\frac1n\big(\mathrm{RSS}+\log(n)\,d\,\hat\sigma^2\big)$'
+  tasks: [reg, cls, count]
+  good: "Inference-oriented selection: a parsimonious model"
+  watch: "Can underfit when the goal is prediction; same σ̂² requirement as Cp"
+  with: [cp, adjr2, bestsub]
+  vs: [cp, kfold]
+  py: ["statsmodels: results.bic", "LassoLarsIC(criterion='bic')"]
+  goals: [infer]
+  regimes: [large]
+  data: [tabular]
+  shape: [linear]
+  stage: 4
+
+- id: adjr2
+  n: 51
+  sym: Ar
+  name: "Adjusted R²"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.3"
+  kind: metric
+  year: "1931"
+  ref: "Ezekiel, 1930 — Methods of Correlation Analysis"
+  url: "https://archive.org/details/in.ernet.dli.2015.84063"
+  what: "R² with a penalty for each parameter: adding a noise predictor lowers RSS a little but costs a degree of freedom, so adjusted R² can fall. Intuitive, but less theoretically grounded than Cp or BIC."
+  eq: '$\text{adjusted }R^2=1-\frac{\mathrm{RSS}/(n-d-1)}{\mathrm{TSS}/(n-1)}$'
+  tasks: [reg]
+  good: "Quick comparisons of least-squares models of different sizes"
+  watch: "Maximising it is equivalent to minimising RSS/(n − d − 1): a weak penalty"
+  with: [r2, cp, bic]
+  vs: [r2]
+  py: ["statsmodels: results.rsquared_adj"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 4
+
+- id: onese
+  n: 52
+  sym: 1σ
+  name: "One-standard-error rule"
+  fam: sel
+  ch: 06_model_selection
+  sec: "6.1.3"
+  kind: concept
+  year: "1984"
+  ref: "Breiman, Friedman, Olshen & Stone, 1984 — CART"
+  url: "https://doi.org/10.1201/9781315139470"
+  what: "The CV curve is noisy near its minimum. Pick the simplest model whose CV error is within one standard error of the best — nearly as accurate, and smaller or smoother."
+  eq: '$\hat m=\min\big\{m:\ \mathrm{CV}(m)\le\mathrm{CV}(m^\star)+\mathrm{SE}(m^\star)\big\}$'
+  tasks: [any]
+  good: "Stable, parsimonious choices of subset size, λ or tree size"
+  watch: "A convention, not a theorem; report which rule you used"
+  with: [kfold, lampath, ccprune]
+  vs: []
+  py: ["compute from cv_results_ mean and std / √k"]
+  goals: [pred, infer]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 4
+
+# ================================================================ shrinkage (ch 6)
+- id: ridge
+  n: 53
+  sym: Rr
+  name: "Ridge regression"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2.1"
+  kind: model
+  year: "1970"
+  ref: "Hoerl & Kennard, 1970 — Ridge Regression: Biased Estimation for Nonorthogonal Problems"
+  url: "https://doi.org/10.1080/00401706.1970.10488634"
+  what: "Least squares plus a penalty on the squared size of the coefficients. Shrinks all of them toward zero — never exactly to zero — trading a little bias for a large cut in variance, especially when predictors are collinear or p is near n."
+  eq: '$\hat\beta^R_\lambda=\arg\min_\beta\ \mathrm{RSS}(\beta)+\lambda\sum_{j=1}^p\beta_j^2=(X^\top X+\lambda I)^{-1}X^\top y$'
+  tasks: [reg, cls]
+  flex: 0
+  interp: 2
+  tune: "λ (by cross-validation)"
+  assume: "Predictors standardized; many predictors each with a small effect"
+  good: "Collinear predictors and p ≈ n or p > n, when most predictors matter a little"
+  watch: "Keeps every predictor — no variable selection; standardize first"
+  with: [standardize, lampath, kfold, bayesprior]
+  vs: [lasso, pcr, ols]
+  py: ["sklearn.linear_model.Ridge", "RidgeCV", "ElasticNet(l1_ratio=0)"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 3
+
+- id: lasso
+  n: 54
+  sym: La
+  name: "The lasso"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2.2"
+  kind: model
+  year: "1996"
+  ref: "Tibshirani, 1996 — Regression Shrinkage and Selection via the Lasso"
+  url: "https://doi.org/10.1111/j.2517-6161.1996.tb02080.x"
+  what: "Least squares plus a penalty on the absolute size of the coefficients. The corners of the ℓ₁ ball set some coefficients exactly to zero, so the lasso shrinks and selects variables at once."
+  eq: '$\hat\beta^L_\lambda=\arg\min_\beta\ \mathrm{RSS}(\beta)+\lambda\sum_{j=1}^p|\beta_j|$'
+  tasks: [reg, cls, surv]
+  flex: 0
+  interp: 3
+  tune: "λ (by cross-validation, often with the one-SE rule)"
+  assume: "Predictors standardized; a sparse truth (few predictors matter)"
+  good: "Sparse, interpretable models with many candidate predictors, including p ≫ n"
+  watch: "Picks one of a group of correlated predictors arbitrarily; selected set is unstable across samples"
+  with: [standardize, lampath, onese, softthr]
+  vs: [ridge, bestsub, enet]
+  py: ["sklearn.linear_model.Lasso", "LassoCV", "ElasticNetCV(l1_ratio=1)"]
+  goals: [pred, infer]
+  regimes: [small, large, highdim]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 3
+
+- id: enet
+  n: 55
+  sym: En
+  name: "Elastic net"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2"
+  kind: model
+  year: "2005"
+  ref: "Zou & Hastie, 2005 — Regularization and Variable Selection via the Elastic Net"
+  url: "https://doi.org/10.1111/j.1467-9868.2005.00503.x"
+  what: "A mix of the ridge and lasso penalties: sparse like the lasso, but correlated predictors enter and leave together, and it can select more than n variables."
+  eq: '$\mathrm{RSS}(\beta)+\lambda\Big[\alpha\sum_j|\beta_j|+\tfrac{1-\alpha}{2}\sum_j\beta_j^2\Big]$'
+  tasks: [reg, cls, surv]
+  flex: 0
+  interp: 2
+  tune: "λ and the mixing α (by cross-validation)"
+  assume: "Standardized predictors"
+  good: "Genomics-style data: thousands of correlated predictors, few relevant"
+  watch: "Two tuning parameters double the search; sklearn calls the mix l1_ratio and λ alpha"
+  with: [lasso, ridge, kfold]
+  vs: [lasso]
+  py: ["sklearn.linear_model.ElasticNetCV"]
+  goals: [pred]
+  regimes: [highdim, large]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 3
+
+- id: standardize
+  n: 56
+  sym: Sz
+  name: "Standardizing predictors"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2.1"
+  kind: method
+  year: "1970"
+  ref: "Hoerl & Kennard, 1970 (scale-equivariance of ridge)"
+  url: "https://doi.org/10.1080/00401706.1970.10488634"
+  what: "Least squares is scale-equivariant; penalized, distance-based and variance-based methods are not. Dividing each predictor by its standard deviation puts them on equal footing for ridge, lasso, KNN, PCA, SVMs, K-means and networks."
+  eq: '$\tilde x_{ij}=\frac{x_{ij}-\bar x_j}{\sqrt{\frac1n\sum_i(x_{ij}-\bar x_j)^2}}$'
+  tasks: [any]
+  good: "Making the penalty, the distance or the variance mean the same thing for every predictor"
+  watch: "Compute the means and SDs on training folds only; dummies are often left unscaled"
+  with: [ridge, lasso, knn, pca, svm, kmeans]
+  vs: []
+  py: ["sklearn.preprocessing.StandardScaler (inside a Pipeline)"]
+  goals: [pred, explore]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear, smooth, complex]
+  stage: 1
+
+- id: lampath
+  n: 57
+  sym: Lp
+  name: "Regularization path & choosing λ"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2.3"
+  kind: method
+  year: "2010"
+  ref: "Friedman, Hastie & Tibshirani, 2010 — glmnet: coordinate descent paths"
+  url: "https://doi.org/10.18637/jss.v033.i01"
+  what: "Fit the model on a grid of λ values from ‘all coefficients zero’ down to almost unpenalized, with warm starts. Plot coefficients against λ (or the shrinkage ratio) and choose λ where cross-validated error is lowest."
+  tasks: [reg, cls, surv]
+  good: "Seeing the whole family of models at the cost of a few fits"
+  watch: "Choose λ by CV, not by training error (which always prefers λ = 0)"
+  with: [kfold, onese, ridge, lasso]
+  vs: []
+  py: ["sklearn.linear_model.lasso_path", "LassoCV(alphas=...)", "ElasticNet.path"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 4
+
+- id: bayesprior
+  n: 58
+  sym: Pr
+  name: "Bayesian view: Gaussian & Laplace priors"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2.2"
+  kind: concept
+  year: "2008"
+  ref: "Park & Casella, 2008 — The Bayesian Lasso"
+  url: "https://doi.org/10.1198/016214508000000337"
+  what: "Ridge is the posterior mode (and mean) under independent Gaussian priors on the coefficients; the lasso is the posterior mode under Laplace priors, whose sharp peak at zero produces exact zeros."
+  eq: '$\beta_j\sim N(0,\tau^2)\Rightarrow\text{ridge},\quad \beta_j\sim\text{Laplace}(0,b)\Rightarrow\text{lasso},\quad \lambda\propto\sigma^2/\tau^2$'
+  tasks: [reg]
+  good: "Explaining when each penalty matches the truth: many small effects vs a few large ones"
+  watch: "The lasso estimate is the mode, not the posterior mean — the Bayesian lasso does not give exact zeros"
+  with: [ridge, lasso, bart]
+  vs: []
+  py: ["sklearn.linear_model.BayesianRidge"]
+  goals: [infer]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: softthr
+  n: 59
+  sym: So
+  name: "Soft-thresholding"
+  fam: reg
+  ch: 06_model_selection
+  sec: "6.2.2"
+  kind: concept
+  year: "1994"
+  ref: "Donoho & Johnstone, 1994 — Ideal Spatial Adaptation by Wavelet Shrinkage"
+  url: "https://doi.org/10.1093/biomet/81.3.425"
+  what: "With orthogonal predictors, ridge scales every least-squares coefficient by the same factor, while the lasso subtracts λ/2 from each in absolute value and sets the small ones to zero. Coordinate descent applies this update one coefficient at a time."
+  eq: '$\hat\beta^R_j=\frac{y_j}{1+\lambda},\qquad \hat\beta^L_j=\mathrm{sign}(y_j)\big(|y_j|-\lambda/2\big)_+$'
+  tasks: [reg]
+  good: "Seeing exactly why the lasso zeros coefficients and ridge does not"
+  watch: "The closed forms hold only for orthonormal X; in general the lasso has no closed form"
+  with: [lasso, ridge]
+  vs: []
+  py: ["numpy.sign(z) * numpy.maximum(abs(z) - t, 0)"]
+  goals: [infer]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+# ================================================================ dimension reduction & high dimensions (ch 6)
+- id: dimred
+  n: 60
+  sym: Zm
+  name: "Dimension reduction for regression"
+  fam: dr
+  ch: 06_model_selection
+  sec: "6.3"
+  kind: concept
+  year: "1965"
+  ref: "Massy, 1965 — Principal Components Regression in Exploratory Statistical Research"
+  url: "https://doi.org/10.1080/01621459.1965.10480787"
+  what: "Replace the p predictors by M < p linear combinations Zₘ = Σⱼ φⱼₘXⱼ and regress on those. The coefficients on the original Xs are then constrained — a different way to cut variance than shrinkage."
+  eq: '$Z_m=\sum_{j=1}^p\phi_{jm}X_j,\qquad y_i=\theta_0+\sum_{m=1}^M\theta_mz_{im}+\varepsilon_i\ \Rightarrow\ \beta_j=\sum_m\theta_m\phi_{jm}$'
+  tasks: [reg]
+  good: "Many highly correlated predictors"
+  watch: "The new predictors are combinations of all the old ones — no variable selection"
+  with: [pcr, pls, pca]
+  vs: [ridge, lasso]
+  py: ["sklearn.pipeline.make_pipeline(PCA(M), LinearRegression())"]
+  goals: [pred]
+  regimes: [small, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 2
+
+- id: pcr
+  n: 61
+  sym: Pc
+  name: "Principal components regression"
+  fam: dr
+  ch: 06_model_selection
+  sec: "6.3.1"
+  kind: model
+  year: "1957"
+  ref: "Kendall, 1957; Massy, 1965"
+  url: "https://doi.org/10.1080/01621459.1965.10480787"
+  what: "Regress Y on the first M principal components of X. Assumes the directions in which X varies most are the ones associated with Y — unsupervised compression, then supervised fit."
+  tasks: [reg]
+  flex: 0
+  interp: 1
+  tune: "M, the number of components (by cross-validation)"
+  assume: "Standardized X; response related to high-variance directions"
+  good: "Collinear predictors where a few components carry the signal"
+  watch: "Fails when Y depends on a low-variance direction; it is a discrete cousin of ridge"
+  with: [pca, standardize, kfold]
+  vs: [pls, ridge]
+  py: ["make_pipeline(StandardScaler(), PCA(n_components=M), LinearRegression())"]
+  goals: [pred]
+  regimes: [small, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: pls
+  n: 62
+  sym: Pl
+  name: "Partial least squares"
+  fam: dr
+  ch: 06_model_selection
+  sec: "6.3.2"
+  kind: model
+  year: "1966"
+  ref: "Wold, 1966 — Estimation of Principal Components and Related Models by Iterative Least Squares"
+  url: "https://doi.org/10.1016/B978-0-12-426653-7.50032-6"
+  what: "Like PCR, but the directions are chosen using Y: the first weights each predictor by its simple-regression coefficient on Y. Supervised dimension reduction — in practice often no better than ridge or PCR."
+  eq: '$\phi_{j1}\propto\widehat{\mathrm{Cov}}(X_j,Y),\quad Z_1=\sum_j\phi_{j1}X_j;\ \text{orthogonalize and repeat}$'
+  tasks: [reg]
+  flex: 0
+  interp: 1
+  tune: "M (by cross-validation)"
+  assume: "Standardized X"
+  good: "Chemometrics: spectra with hundreds of collinear wavelengths"
+  watch: "Lower bias but higher variance than PCR"
+  with: [standardize, kfold]
+  vs: [pcr, ridge]
+  py: ["sklearn.cross_decomposition.PLSRegression"]
+  goals: [pred]
+  regimes: [small, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: highdim
+  n: 63
+  sym: Hd
+  name: "High-dimensional regression (p ≥ n)"
+  fam: dr
+  ch: 06_model_selection
+  sec: "6.4"
+  kind: concept
+  year: "2009"
+  ref: "Bühlmann & van de Geer, 2011 — Statistics for High-Dimensional Data"
+  url: "https://doi.org/10.1007/978-3-642-20192-9"
+  what: "With as many predictors as observations, least squares fits the training data perfectly whatever the truth: R² = 1, residuals 0, test error terrible. Ridge, lasso, PCR and forward stepwise still work — if tuned by honest validation."
+  eq: '$p\ge n\ \Rightarrow\ X^\top X \text{ singular},\ \ \mathrm{RSS}=0,\ \ \text{training }R^2=1$'
+  tasks: [reg, cls, surv]
+  good: "Recognising when training statistics (R², p-values, Cp) have stopped meaning anything"
+  watch: "Selected predictors are one of many equally good sets — never present them as ‘the’ causes"
+  with: [lasso, ridge, leakage, fdr]
+  vs: []
+  py: ["sklearn LassoCV / RidgeCV"]
+  goals: [pred, infer]
+  regimes: [highdim]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 0
+
+# ================================================================ beyond linearity (ch 7)
+- id: poly
+  n: 64
+  sym: Py
+  name: "Polynomial regression"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.1"
+  kind: model
+  year: "1815"
+  ref: "Gergonne, 1815 — the first designed polynomial regression"
+  url: "https://doi.org/10.1016/0315-0860(74)90033-0"
+  what: "Add X², X³, … as predictors and fit by least squares. Still a linear model in the coefficients, so all its inference carries over; degree beyond 3 or 4 makes the tails swing wildly."
+  eq: '$y_i=\beta_0+\beta_1x_i+\beta_2x_i^2+\cdots+\beta_dx_i^d+\varepsilon_i$'
+  tasks: [reg, cls]
+  flex: 1
+  interp: 2
+  tune: "degree d (by CV or nested F-tests)"
+  assume: "A global shape — the same polynomial everywhere"
+  good: "Gentle curvature with an interpretable trend"
+  watch: "Erratic at the boundaries and far from the data; use orthogonal polynomials for numerical stability"
+  with: [ftest, kfold]
+  vs: [regspline, natspline]
+  py: ["sklearn.preprocessing.PolynomialFeatures", "ISLP.models.poly"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: stepfn
+  n: 65
+  sym: Sf
+  name: "Step functions"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.2"
+  kind: model
+  year: "1950"
+  ref: "Piecewise-constant regression (binning) — a classical device"
+  url: "https://www.statlearning.com/"
+  what: "Cut X into bins at K cut-points and fit a constant in each — dummy variables for intervals. Local and simple, but it misses trends within bins and the cut-points are arbitrary."
+  eq: '$C_k(X)=I(c_k\le X<c_{k+1}),\qquad y_i=\beta_0+\sum_{k=1}^K\beta_kC_k(x_i)+\varepsilon_i$'
+  tasks: [reg, cls]
+  flex: 1
+  interp: 3
+  tune: "number and position of cuts"
+  assume: "Effect roughly constant within bins"
+  good: "Natural breakpoints (age bands, tax brackets); the building block of trees"
+  watch: "Unless cut-points are natural, the jumps are artefacts"
+  with: [dummy, basis]
+  vs: [regspline, regtree]
+  py: ["pandas.cut + get_dummies", "sklearn.preprocessing.KBinsDiscretizer"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: basis
+  n: 66
+  sym: Bf
+  name: "Basis functions"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.3"
+  kind: concept
+  year: "1946"
+  ref: "Schoenberg, 1946 — Contributions to the Problem of Approximation of Equidistant Data"
+  url: "https://doi.org/10.1090/qam/15914"
+  what: "Polynomials, steps and splines are all the same trick: choose fixed functions b₁(X), …, b_K(X), then fit a linear model in them. Least squares, standard errors and F-tests all still apply."
+  eq: '$y_i=\beta_0+\beta_1b_1(x_i)+\beta_2b_2(x_i)+\cdots+\beta_Kb_K(x_i)+\varepsilon_i$'
+  tasks: [reg, cls, count, surv]
+  good: "Turning any linear-model machinery into a non-linear one"
+  watch: "The basis is fixed before seeing Y — the flexibility is chosen, not learned"
+  with: [poly, stepfn, regspline]
+  vs: []
+  py: ["sklearn.preprocessing.SplineTransformer", "ISLP.models.bs, ns"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 1
+
+- id: regspline
+  n: 67
+  sym: Rs
+  name: "Regression splines"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.4"
+  kind: model
+  year: "1978"
+  ref: "de Boor, 1978 — A Practical Guide to Splines"
+  url: "https://doi.org/10.1007/978-1-4612-6333-3"
+  what: "Fit separate cubic polynomials between knots, constrained to join with continuous first and second derivatives. K knots cost K + 4 degrees of freedom and give local flexibility without a high global degree."
+  eq: '$h(x,\xi)=(x-\xi)_+^3;\qquad y=\beta_0+\beta_1x+\beta_2x^2+\beta_3x^3+\sum_{k=1}^K\beta_{3+k}h(x,\xi_k)$'
+  tasks: [reg, cls, count, surv]
+  flex: 1
+  interp: 2
+  tune: "number of knots (degrees of freedom) by CV; knots at quantiles"
+  assume: "f is smooth between knots"
+  good: "Flexible curves that stay stable, as predictors in any linear or generalized linear model"
+  watch: "High variance at the boundaries — natural splines fix this"
+  with: [basis, natspline, gam, kfold]
+  vs: [poly, smspline]
+  py: ["sklearn.preprocessing.SplineTransformer", "ISLP.models.bs"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: natspline
+  n: 68
+  sym: Ns
+  name: "Natural splines"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.4.3"
+  kind: model
+  year: "1967"
+  ref: "Reinsch, 1967; de Boor, 1978"
+  url: "https://doi.org/10.1007/BF02162161"
+  what: "A cubic regression spline forced to be linear beyond the boundary knots. Frees four degrees of freedom and tames the wild tails, so confidence bands stay narrow at the edges."
+  eq: '$f^{\prime\prime}(x)=0\ \text{ for } x<\xi_1 \text{ and } x>\xi_K$'
+  tasks: [reg, cls, count, surv]
+  flex: 1
+  interp: 2
+  tune: "degrees of freedom"
+  assume: "Linear behaviour outside the data range"
+  good: "The default spline basis for a predictor in a GAM or Cox model"
+  watch: "Still needs a sensible number of knots"
+  with: [regspline, gam, cox]
+  vs: [poly, regspline]
+  py: ["ISLP.models.ns", "patsy cr()", "SplineTransformer(extrapolation='linear')"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: smspline
+  n: 69
+  sym: Ss
+  name: "Smoothing splines"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.5"
+  kind: model
+  year: "1967"
+  ref: "Reinsch, 1967; Wahba, 1990 — Spline Models for Observational Data"
+  url: "https://doi.org/10.1137/1.9781611970128"
+  what: "Minimise RSS plus λ times the integrated squared second derivative. The solution is a natural cubic spline with a knot at every xᵢ, shrunk by λ — no knot placement, one smoothing knob."
+  eq: '$\hat g_\lambda=\arg\min_g\ \sum_{i=1}^n\big(y_i-g(x_i)\big)^2+\lambda\int g^{\prime\prime}(t)^2\,dt$'
+  tasks: [reg, cls]
+  flex: 2
+  interp: 2
+  tune: "λ, or equivalently effective degrees of freedom (LOOCV is cheap)"
+  assume: "f is smooth"
+  good: "One-dimensional smoothing with automatic, CV-tuned flexibility"
+  watch: "One predictor at a time — combine many inside a GAM"
+  with: [dof, loocv, gam]
+  vs: [regspline, loess]
+  py: ["ISLP.pygam.LinearGAM(s(0))", "scipy.interpolate.make_smoothing_spline"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: dof
+  n: 70
+  sym: Df
+  name: "Effective degrees of freedom"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.5.2"
+  kind: concept
+  year: "1990"
+  ref: "Hastie & Tibshirani, 1990 — Generalized Additive Models"
+  url: "https://doi.org/10.1201/9780203753781"
+  what: "For any linear smoother ŷ = S y, the trace of S counts how many parameters the fit effectively uses. It makes a smoothing spline with λ comparable to a regression spline with knots."
+  eq: '$\hat{\mathbf y}=S_\lambda\mathbf y,\qquad df_\lambda=\mathrm{tr}(S_\lambda)=\sum_{i=1}^n\{S_\lambda\}_{ii}$'
+  tasks: [reg]
+  good: "Specifying flexibility in a unit that means the same thing across methods"
+  watch: "Defined for linear smoothers; for the lasso the number of non-zero coefficients plays the role"
+  with: [smspline, loocv, ridge]
+  vs: []
+  py: ["numpy.trace(S)"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 4
+
+- id: loess
+  n: 71
+  sym: Lr
+  name: "Local regression (loess)"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.6"
+  kind: model
+  year: "1979"
+  ref: "Cleveland, 1979 — Robust Locally Weighted Regression and Smoothing Scatterplots"
+  url: "https://doi.org/10.1080/01621459.1979.10481038"
+  what: "At each target point, fit a weighted least-squares line using only the nearest fraction s of the data, with weights falling to zero at the edge of the neighbourhood. A memory-based smoother."
+  eq: '$\hat f(x_0)=\hat\beta_0(x_0),\quad (\hat\beta_0,\hat\beta_1)=\arg\min\sum_iK_{i0}\big(y_i-\beta_0-\beta_1(x_i-x_0)\big)^2$'
+  tasks: [reg]
+  flex: 2
+  interp: 1
+  tune: "span s (fraction of points per neighbourhood)"
+  assume: "Smooth f; low dimension"
+  good: "Exploratory smoothing of scatter plots; varying-coefficient models"
+  watch: "Curse of dimensionality beyond 3–4 predictors"
+  with: [gam, knnreg]
+  vs: [smspline]
+  py: ["statsmodels.nonparametric.smoothers_lowess.lowess"]
+  goals: [explore, pred]
+  regimes: [small, large]
+  bad: [highdim]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: gam
+  n: 72
+  sym: Ga
+  name: "Generalized additive models"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.7"
+  kind: model
+  year: "1986"
+  ref: "Hastie & Tibshirani, 1986 — Generalized Additive Models"
+  url: "https://doi.org/10.1214/ss/1177013604"
+  what: "Replace each linear term βⱼXⱼ by a smooth function fⱼ(Xⱼ) — a spline, a step function, a loess. Non-linear in every predictor, still additive, so each effect can be plotted and read on its own."
+  eq: '$\eta\big(\mathbb{E}[Y\mid X]\big)=\beta_0+f_1(X_1)+f_2(X_2)+\cdots+f_p(X_p)$'
+  tasks: [reg, cls, count]
+  flex: 2
+  interp: 2
+  tune: "smoothness of each fⱼ (df or λ)"
+  assume: "Additivity: no interactions unless added explicitly"
+  good: "The middle ground between linear models and black boxes — non-linear effects you can still explain"
+  watch: "Misses interactions; add low-dimensional fⱼₖ(Xⱼ, Xₖ) terms or use boosting"
+  with: [natspline, smspline, backfit]
+  vs: [mlr, boosting]
+  py: ["ISLP.pygam.LinearGAM / LogisticGAM", "statsmodels GLMGam"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+- id: backfit
+  n: 73
+  sym: Bk
+  name: "Backfitting"
+  fam: nl
+  ch: 07_beyond_linearity
+  sec: "7.7.1"
+  kind: algorithm
+  year: "1981"
+  ref: "Friedman & Stuetzle, 1981; Buja, Hastie & Tibshirani, 1989"
+  url: "https://doi.org/10.1214/aos/1176347115"
+  what: "Fit a GAM by cycling through the predictors: smooth the partial residuals y − β₀ − Σₖ≠ⱼ fₖ(Xₖ) against Xⱼ to update fⱼ, and repeat until nothing changes. Any smoother can be plugged in."
+  eq: '$\hat f_j\leftarrow\mathcal S_j\Big[\big\{y_i-\hat\beta_0-\textstyle\sum_{k\ne j}\hat f_k(x_{ik})\big\}_{i=1}^n\Big]$'
+  tasks: [reg, cls]
+  good: "Fitting additive models with different smoothers per predictor"
+  watch: "Converges slowly with strongly correlated predictors"
+  with: [gam, smspline, loess]
+  vs: [boosting]
+  py: ["pygam (penalized IRLS)", "hand-written loop"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 3
+
+# ================================================================ decision trees (ch 8)
+- id: regtree
+  n: 74
+  sym: Rt
+  name: "Regression trees"
+  fam: tree
+  ch: 08_tree_based_methods
+  sec: "8.1.1"
+  kind: model
+  year: "1984"
+  ref: "Breiman, Friedman, Olshen & Stone, 1984 — Classification and Regression Trees"
+  url: "https://doi.org/10.1201/9781315139470"
+  what: "Partition the predictor space into boxes by a sequence of yes/no splits and predict the mean response in each box. Draws as a flowchart anyone can follow, and handles interactions and mixed predictor types naturally."
+  eq: '$\hat f(x)=\sum_{m=1}^{|T|}\hat c_m\,I(x\in R_m),\qquad \hat c_m=\mathrm{ave}(y_i\mid x_i\in R_m)$'
+  tasks: [reg]
+  flex: 2
+  interp: 3
+  tune: "tree size (by cost-complexity pruning and CV)"
+  assume: "f is roughly constant on axis-aligned boxes"
+  good: "Explaining a model to non-statisticians; interactions; no need to scale or dummy-code"
+  watch: "High variance: a small change in the data can change the whole tree"
+  with: [rbs, ccprune, bagging]
+  vs: [mlr, rf]
+  py: ["sklearn.tree.DecisionTreeRegressor", "plot_tree, export_text"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: rbs
+  n: 75
+  sym: Rb
+  name: "Recursive binary splitting"
+  fam: tree
+  ch: 08_tree_based_methods
+  sec: "8.1.1"
+  kind: algorithm
+  year: "1963"
+  ref: "Morgan & Sonquist, 1963 — AID, the first tree-growing algorithm"
+  url: "https://doi.org/10.1080/01621459.1963.10500855"
+  what: "Grow the tree top-down and greedily: at each node, try every predictor and every cut-point and take the split that most reduces RSS (or impurity) — then recurse in each half until nodes are small."
+  eq: '$\min_{j,s}\ \sum_{i:\,x_{ij}<s}(y_i-\hat y_{R_1})^2+\sum_{i:\,x_{ij}\ge s}(y_i-\hat y_{R_2})^2$'
+  tasks: [reg, cls]
+  good: "Fast — O(np log n) per level after sorting"
+  watch: "Greedy: a split that looks useless now may enable a great one below; grow large, then prune"
+  with: [regtree, clstree, ccprune]
+  vs: []
+  py: ["sklearn.tree (CART)"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: ccprune
+  n: 76
+  sym: Cx
+  name: "Cost-complexity pruning"
+  fam: tree
+  ch: 08_tree_based_methods
+  sec: "8.1.1"
+  kind: method
+  year: "1984"
+  ref: "Breiman, Friedman, Olshen & Stone, 1984"
+  url: "https://doi.org/10.1201/9781315139470"
+  what: "Grow a large tree, then for each α find the subtree minimising RSS + α·(number of leaves). As α rises, branches are snipped in a nested sequence; choose α by cross-validation."
+  eq: '$\sum_{m=1}^{|T|}\sum_{i:\,x_i\in R_m}\big(y_i-\hat y_{R_m}\big)^2+\alpha|T|$'
+  tasks: [reg, cls]
+  good: "A small tree that generalises, without the short-sightedness of early stopping"
+  watch: "Pruned trees are still unstable — ensembles fix that"
+  with: [regtree, kfold, onese]
+  vs: []
+  py: ["DecisionTreeRegressor(ccp_alpha=…)", "cost_complexity_pruning_path"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 4
+
+- id: clstree
+  n: 77
+  sym: Ct
+  name: "Classification trees: Gini & entropy"
+  fam: tree
+  ch: 08_tree_based_methods
+  sec: "8.1.2"
+  kind: model
+  year: "1984"
+  ref: "Breiman et al., 1984; Quinlan, 1986 (ID3, entropy)"
+  url: "https://doi.org/10.1007/BF00116251"
+  what: "Predict the most common class in each leaf. Grow with the Gini index or entropy — both small when a node is nearly pure — because the error rate is too insensitive to guide splits."
+  eq: '$G=\sum_{k=1}^K\hat p_{mk}(1-\hat p_{mk}),\qquad D=-\sum_{k=1}^K\hat p_{mk}\log\hat p_{mk}$'
+  tasks: [cls, multi]
+  flex: 2
+  interp: 3
+  tune: "tree size; split criterion"
+  assume: "Axis-aligned class regions"
+  good: "Readable decision rules; mixed and categorical predictors"
+  watch: "A split may produce two leaves with the same predicted class — it raised purity, which still matters"
+  with: [rbs, ccprune, rf]
+  vs: [logit, knn]
+  py: ["sklearn.tree.DecisionTreeClassifier(criterion='gini'|'entropy')"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: treevlin
+  n: 78
+  sym: Tv
+  name: "Trees vs linear models"
+  fam: tree
+  ch: 08_tree_based_methods
+  sec: "8.1.3"
+  kind: concept
+  year: "1984"
+  ref: "Breiman et al., 1984; ISLP §8.1.3–8.1.4"
+  url: "https://www.statlearning.com/"
+  what: "A linear model wins when the true boundary is a tilted line or plane; a tree wins when it is box-shaped and full of interactions. A single tree rarely wins on accuracy — but it explains itself."
+  tasks: [reg, cls]
+  good: "Predicting which family suits a problem before fitting both"
+  watch: "Trees approximate a smooth or diagonal boundary with a staircase that needs many leaves"
+  with: [regtree, mlr]
+  vs: []
+  py: ["compare CV errors"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear, complex]
+  stage: 0
+
+# ================================================================ tree ensembles (ch 8)
+- id: bagging
+  n: 79
+  sym: Bg
+  name: "Bagging"
+  fam: ens
+  ch: 08_tree_based_methods
+  sec: "8.2.1"
+  kind: method
+  year: "1996"
+  ref: "Breiman, 1996 — Bagging Predictors"
+  url: "https://doi.org/10.1007/BF00058655"
+  what: "Bootstrap aggregation: grow a deep tree on each of B bootstrap samples and average their predictions (or vote). Averaging B noisy, nearly unbiased trees cuts variance by up to a factor of B."
+  eq: '$\hat f_{\text{bag}}(x)=\frac1B\sum_{b=1}^B\hat f^{*b}(x)$'
+  tasks: [reg, cls, multi]
+  flex: 3
+  interp: 0
+  tune: "B (large enough; not a tuning parameter in the usual sense)"
+  assume: "A high-variance, low-bias base learner"
+  good: "Any unstable learner — trees above all"
+  watch: "Trees from bootstrap samples are correlated (one strong predictor dominates) — random forests fix that"
+  with: [bootstrap, oob, varimp]
+  vs: [rf, boosting]
+  py: ["sklearn.ensemble.BaggingRegressor", "RandomForestRegressor(max_features=None)"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: oob
+  n: 80
+  sym: Ob
+  name: "Out-of-bag error"
+  fam: ens
+  ch: 08_tree_based_methods
+  sec: "8.2.1"
+  kind: metric
+  year: "1996"
+  ref: "Breiman, 1996 — Out-of-Bag Estimation (technical report)"
+  url: "https://www.stat.berkeley.edu/~breiman/OOBestimation.pdf"
+  what: "Each bootstrap sample leaves out about a third of the observations (e⁻¹ ≈ 0.368). Predict each observation with only the trees that did not see it: a free, nearly LOOCV-quality estimate of test error."
+  eq: '$\Pr(\text{observation } i \notin \text{bootstrap sample})=\Big(1-\frac1n\Big)^n\to e^{-1}\approx0.368$'
+  tasks: [reg, cls, multi]
+  good: "Validating bagging and random forests without cross-validation"
+  watch: "Only for bootstrap-based ensembles; not for boosting"
+  with: [bagging, rf]
+  vs: [kfold]
+  py: ["RandomForestRegressor(oob_score=True).oob_score_"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 5
+
+- id: varimp
+  n: 81
+  sym: Vi
+  name: "Variable importance"
+  fam: ens
+  ch: 08_tree_based_methods
+  sec: "8.2.1"
+  kind: diagnostic
+  year: "2001"
+  ref: "Breiman, 2001 — Random Forests (permutation importance)"
+  url: "https://doi.org/10.1023/A:1010933404324"
+  what: "Summarise a forest by the total decrease in RSS or Gini from splits on each predictor, averaged over trees — or by how much error rises when that predictor is randomly permuted."
+  tasks: [reg, cls, multi]
+  good: "Ranking predictors in a model you cannot read"
+  watch: "Impurity importance favours high-cardinality and continuous predictors; prefer permutation importance on held-out data"
+  with: [rf, boosting, bagging]
+  vs: []
+  py: ["model.feature_importances_", "sklearn.inspection.permutation_importance"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 6
+
+- id: rf
+  n: 82
+  sym: Rf
+  name: "Random forests"
+  fam: ens
+  ch: 08_tree_based_methods
+  sec: "8.2.2"
+  kind: model
+  year: "2001"
+  ref: "Breiman, 2001 — Random Forests"
+  url: "https://doi.org/10.1023/A:1010933404324"
+  what: "Bagging with one twist: at every split, only a random subset of m ≈ √p predictors may be used. The trees decorrelate, so averaging them cuts variance much further. Hard to tune badly."
+  eq: '$\mathrm{Var}\Big(\frac1B\sum_b\hat f^{*b}\Big)=\rho\sigma^2+\frac{1-\rho}{B}\sigma^2,\qquad m\approx\sqrt p\ \text{ lowers }\rho$'
+  tasks: [reg, cls, multi]
+  flex: 3
+  interp: 0
+  tune: "m (max_features); B; leaf size — defaults usually work"
+  assume: "Signal reachable by axis-aligned splits"
+  good: "Strong accuracy on tabular data out of the box; OOB error and importance for free"
+  watch: "Many noisy predictors with few relevant ones make small m pick noise; does not extrapolate"
+  with: [oob, varimp, bagging]
+  vs: [boosting, bagging]
+  py: ["sklearn.ensemble.RandomForestRegressor / Classifier"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: boosting
+  n: 83
+  sym: Bo
+  name: "Boosting"
+  fam: ens
+  ch: 08_tree_based_methods
+  sec: "8.2.3"
+  kind: model
+  year: "2001"
+  ref: "Freund & Schapire, 1997 (AdaBoost); Friedman, 2001 — Greedy Function Approximation"
+  url: "https://doi.org/10.1214/aos/1013203451"
+  what: "Grow small trees one after another, each fitted to the residuals of the current model, and add each with a small learning rate λ. Learns slowly, reduces bias, and is usually the most accurate method for tabular data."
+  eq: '$\hat f(x)\leftarrow\hat f(x)+\lambda\hat f^{\,b}(x),\qquad r_i\leftarrow r_i-\lambda\hat f^{\,b}(x_i),\quad b=1,\dots,B$'
+  tasks: [reg, cls, multi, count, surv]
+  flex: 3
+  interp: 0
+  tune: "B (number of trees, by CV or early stopping), λ (shrinkage), d (depth / interaction order)"
+  assume: "None about form; d controls the interaction order (d = 1 gives an additive model)"
+  good: "Top accuracy on tabular data; any differentiable loss"
+  watch: "Unlike bagging it can overfit as B grows — use CV or a validation set to stop"
+  with: [varimp, kfold, earlystop]
+  vs: [rf, bart, gam]
+  py: ["sklearn.ensemble.HistGradientBoostingRegressor", "GradientBoostingRegressor", "xgboost", "lightgbm"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: bart
+  n: 84
+  sym: Ba
+  name: "Bayesian additive regression trees"
+  fam: ens
+  ch: 08_tree_based_methods
+  sec: "8.2.4"
+  kind: model
+  year: "2010"
+  ref: "Chipman, George & McCulloch, 2010 — BART"
+  url: "https://doi.org/10.1214/09-AOAS285"
+  what: "A sum of K small trees, each refit by randomly perturbing (growing, pruning, changing) it to fit the partial residual of the others — an MCMC sampler over tree ensembles. Strong defaults and posterior uncertainty."
+  eq: '$\hat f(x)=\frac{1}{L-B}\sum_{\ell=B+1}^L\hat f^{\ell}(x),\qquad \hat f^{\ell}(x)=\sum_{k=1}^K\hat f_k^{\ell}(x)$'
+  tasks: [reg, cls]
+  flex: 3
+  interp: 0
+  tune: "K trees, L iterations, burn-in B (defaults work well)"
+  assume: "Priors keep each tree small"
+  good: "Accurate out of the box, with credible intervals on predictions"
+  watch: "Slower than boosting; MCMC convergence should be checked"
+  with: [bayesprior, boosting]
+  vs: [boosting, rf]
+  py: ["ISLP.bart.BART", "pymc-bart"]
+  goals: [pred, infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+# ================================================================ support vector machines (ch 9)
+- id: hyperplane
+  n: 85
+  sym: Hy
+  name: "Separating hyperplanes"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.1.1"
+  kind: concept
+  year: "1958"
+  ref: "Rosenblatt, 1958 — The Perceptron"
+  url: "https://doi.org/10.1037/h0042519"
+  what: "In p dimensions, a hyperplane is the flat set where β₀ + βᵀx = 0. If one exists with all class +1 points on one side and class −1 on the other, the sign of f(x) classifies; |f(x)| says how confidently."
+  eq: '$f(x)=\beta_0+\beta_1x_1+\cdots+\beta_px_p,\qquad y_i\,f(x_i)>0\ \ \forall i$'
+  tasks: [cls]
+  good: "The geometric picture behind every linear classifier"
+  watch: "If the classes are separable there are infinitely many separating hyperplanes"
+  with: [mmc, svc]
+  vs: []
+  py: ["sklearn.linear_model.Perceptron"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 0
+
+- id: mmc
+  n: 86
+  sym: Mm
+  name: "Maximal margin classifier"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.1.3"
+  kind: model
+  year: "1963"
+  ref: "Vapnik & Lerner, 1963 — Pattern Recognition Using Generalized Portrait Method"
+  url: "https://www.statlearning.com/"
+  what: "Of all separating hyperplanes, choose the one farthest from the nearest training points. The solution depends only on those nearest points — the support vectors."
+  eq: '$\max_{\beta_0,\beta,M}M\ \text{ s.t. }\ \|\beta\|=1,\ \ y_i(\beta_0+\beta^\top x_i)\ge M\ \ \forall i$'
+  tasks: [cls]
+  flex: 0
+  interp: 1
+  tune: "none"
+  assume: "The classes are perfectly separable"
+  good: "The cleanest statement of the margin idea"
+  watch: "No solution if the classes overlap; extremely sensitive to a single point near the boundary"
+  with: [hyperplane, svc]
+  vs: [svc]
+  py: ["SVC(kernel='linear', C=1e10)"]
+  goals: [pred]
+  regimes: [small]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: svc
+  n: 87
+  sym: Sv
+  name: "Support vector classifier"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.2"
+  kind: model
+  year: "1995"
+  ref: "Cortes & Vapnik, 1995 — Support-Vector Networks"
+  url: "https://doi.org/10.1007/BF00994018"
+  what: "Allow some points inside the margin or on the wrong side, with slack variables εᵢ whose total is limited by a budget C. Wider margins use more support vectors: lower variance, more bias."
+  eq: '$\max M\ \text{ s.t. }\ y_i(\beta_0+\beta^\top x_i)\ge M(1-\epsilon_i),\ \ \epsilon_i\ge0,\ \ \sum_i\epsilon_i\le C$'
+  tasks: [cls]
+  flex: 1
+  interp: 1
+  tune: "C, the budget for violations (sklearn’s C is its inverse: larger C = fewer violations)"
+  assume: "Standardized predictors; roughly linear boundary"
+  good: "Robust linear boundaries; high-dimensional text"
+  watch: "Two conventions for C point in opposite directions — check which your software uses"
+  with: [standardize, hinge, kernel]
+  vs: [logit, lda]
+  py: ["sklearn.svm.SVC(kernel='linear')", "LinearSVC"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular, text]
+  shape: [linear]
+  stage: 3
+
+- id: kernel
+  n: 88
+  sym: Ke
+  name: "Kernels: polynomial & radial"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.3.2"
+  kind: concept
+  year: "1992"
+  ref: "Boser, Guyon & Vapnik, 1992 — A Training Algorithm for Optimal Margin Classifiers"
+  url: "https://doi.org/10.1145/130385.130401"
+  what: "The support vector classifier needs only inner products between observations. Replace them by a kernel K(xᵢ, xᵢ′) and it works in an enlarged — even infinite — feature space without ever computing the features."
+  eq: '$K_{\text{poly}}=(1+\langle x_i,x_{i^\prime}\rangle)^d,\qquad K_{\text{rbf}}=\exp\Big(-\gamma\sum_j(x_{ij}-x_{i^\prime j})^2\Big)$'
+  tasks: [cls, reg]
+  good: "Non-linear boundaries at the cost of a linear method"
+  watch: "γ and C interact; tune them together on a log grid"
+  with: [svm, svc]
+  vs: [poly]
+  py: ["sklearn.metrics.pairwise.rbf_kernel", "SVC(kernel='rbf', gamma=…)"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth, complex]
+  stage: 1
+
+- id: svm
+  n: 89
+  sym: Sm
+  name: "Support vector machine"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.3.2"
+  kind: model
+  year: "1995"
+  ref: "Cortes & Vapnik, 1995"
+  url: "https://doi.org/10.1007/BF00994018"
+  what: "A support vector classifier with a non-linear kernel. The fitted function is a weighted sum of kernels centred on the support vectors only, so prediction cost scales with their number."
+  eq: '$f(x)=\beta_0+\sum_{i\in\mathcal S}\alpha_iK(x,x_i)$'
+  tasks: [cls, multi]
+  flex: 3
+  interp: 0
+  tune: "C and the kernel’s γ or degree d (by CV on a grid)"
+  assume: "Standardized predictors"
+  good: "Medium-sized data with complex boundaries; strong with good features"
+  watch: "Training scales roughly as n² to n³; no native probabilities (Platt scaling)"
+  with: [kernel, standardize, kfold, ovo]
+  vs: [logit, rf, knn]
+  py: ["sklearn.svm.SVC(kernel='rbf' | 'poly')"]
+  goals: [pred]
+  regimes: [small]
+  data: [tabular, image]
+  shape: [smooth, complex]
+  stage: 3
+
+- id: ovo
+  n: 90
+  sym: Ov
+  name: "One-vs-one & one-vs-all"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.4"
+  kind: method
+  year: "1998"
+  ref: "Kreßel, 1999; Rifkin & Klautau, 2004 — In Defense of One-Vs-All"
+  url: "https://www.jmlr.org/papers/v5/rifkin04a.html"
+  what: "Extend any binary classifier to K classes: fit all K(K − 1)/2 pairwise classifiers and vote (one-vs-one), or fit K classifiers each separating one class from the rest and pick the largest score (one-vs-all)."
+  tasks: [multi]
+  good: "Multi-class SVMs and other inherently binary methods"
+  watch: "One-vs-all scores from different classifiers are not on a common scale"
+  with: [svm, svc]
+  vs: [multinom]
+  py: ["sklearn.multiclass.OneVsOneClassifier", "OneVsRestClassifier"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear, smooth, complex]
+  stage: 3
+
+- id: hinge
+  n: 91
+  sym: Hl
+  name: "Hinge loss & the link to logistic regression"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.5"
+  kind: concept
+  year: "2001"
+  ref: "Hastie, Tibshirani & Friedman, 2001 — ESL §12.3"
+  url: "https://hastie.su.domains/ElemStatLearn/"
+  what: "The support vector classifier is ‘loss + penalty’: hinge loss, which is exactly zero for points beyond the margin, plus a ridge penalty. Logistic loss is a smooth cousin, so the two often give similar answers."
+  eq: '$\min_{\beta_0,\beta}\ \sum_{i=1}^n\max\big[0,\,1-y_if(x_i)\big]+\lambda\sum_{j=1}^p\beta_j^2$'
+  tasks: [cls]
+  good: "Seeing SVMs, logistic regression and ridge as one family"
+  watch: "Prefer logistic when you need probabilities; SVMs when classes are well separated"
+  with: [svc, logit, ridge]
+  vs: []
+  py: ["sklearn.linear_model.SGDClassifier(loss='hinge' | 'log_loss')"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [any]
+  shape: [linear]
+  stage: 3
+
+- id: svr
+  n: 92
+  sym: Sr
+  name: "Support vector regression"
+  fam: svm
+  ch: 09_support_vector_machines
+  sec: "9.5"
+  kind: model
+  year: "1997"
+  ref: "Drucker, Burges, Kaufman, Smola & Vapnik, 1997"
+  url: "https://papers.nips.cc/paper/1238-support-vector-regression-machines"
+  what: "Fit a function that ignores residuals smaller than ε and penalises larger ones linearly — the regression analogue of the hinge — with kernels for non-linearity."
+  eq: '$\min\ \sum_i\max\big(0,\,|y_i-f(x_i)|-\epsilon\big)+\lambda\|\beta\|^2$'
+  tasks: [reg]
+  flex: 2
+  interp: 0
+  tune: "C, ε, kernel parameters"
+  assume: "Standardized predictors"
+  good: "Robust regression with kernel flexibility on small data"
+  watch: "Three interacting tuning parameters"
+  with: [kernel, standardize]
+  vs: [ridge, boosting]
+  py: ["sklearn.svm.SVR"]
+  goals: [pred]
+  regimes: [small]
+  data: [tabular]
+  shape: [smooth, complex]
+  stage: 3
+
+# ================================================================ deep learning (ch 10)
+- id: snn
+  n: 93
+  sym: Nn
+  name: "Single-layer neural network"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.1"
+  kind: model
+  year: "1986"
+  ref: "Rumelhart, Hinton & Williams, 1986; Cybenko, 1989 (universal approximation)"
+  url: "https://doi.org/10.1007/BF02551274"
+  what: "K hidden units, each a non-linear function g of a linear combination of the inputs, feed a linear output. A basis-function model whose basis is learned from the data rather than fixed in advance."
+  eq: '$f(X)=\beta_0+\sum_{k=1}^K\beta_k\,g\Big(w_{k0}+\sum_{j=1}^pw_{kj}X_j\Big)$'
+  tasks: [reg, cls]
+  flex: 3
+  interp: 0
+  tune: "K, learning rate, epochs, regularization"
+  assume: "Standardized inputs"
+  good: "Learned non-linear features; any smooth function with enough units"
+  watch: "Non-convex fit: results depend on initialization; needs regularization"
+  with: [activation, backprop, sgd, standardize]
+  vs: [gam, basis]
+  py: ["torch.nn.Sequential(nn.Linear(p, K), nn.ReLU(), nn.Linear(K, 1))", "sklearn.neural_network.MLPRegressor"]
+  goals: [pred]
+  regimes: [large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+- id: activation
+  n: 94
+  sym: Af
+  name: "Activation functions"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.1"
+  kind: concept
+  year: "2010"
+  ref: "Nair & Hinton, 2010 — Rectified Linear Units"
+  url: "https://www.cs.toronto.edu/~fritz/absps/reluICML.pdf"
+  what: "The non-linearity applied by each hidden unit. Without it, stacked layers collapse to one linear model. The sigmoid was the classic choice; the ReLU, max(0, z), is cheap and keeps gradients alive."
+  eq: '$g(z)=\frac{1}{1+e^{-z}}\ \ \text{(sigmoid)},\qquad g(z)=(z)_+=\max(0,z)\ \ \text{(ReLU)}$'
+  tasks: [reg, cls, multi]
+  good: "Understanding what makes a network non-linear"
+  watch: "Saturating activations (sigmoid, tanh) cause vanishing gradients in deep networks"
+  with: [snn, mlp]
+  vs: []
+  py: ["torch.nn.ReLU", "torch.sigmoid"]
+  goals: [pred]
+  regimes: [large]
+  data: [any]
+  shape: [complex]
+  stage: 3
+
+- id: mlp
+  n: 95
+  sym: Mp
+  name: "Multilayer network & softmax output"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.2"
+  kind: model
+  year: "1989"
+  ref: "LeCun et al., 1989; Hinton, Osindero & Teh, 2006"
+  url: "https://doi.org/10.1162/neco.1989.1.4.541"
+  what: "Stack hidden layers so each learns features of the previous layer’s features, and end in K softmax outputs for K classes, trained by cross-entropy. Depth makes hierarchies of features cheap to represent."
+  eq: '$A^{(\ell)}_k=g\big(w^{(\ell)}_{k0}+\textstyle\sum_jw^{(\ell)}_{kj}A^{(\ell-1)}_j\big),\quad f_m(X)=\frac{e^{Z_m}}{\sum_le^{Z_l}},\quad -\sum_i\sum_my_{im}\log f_m(x_i)$'
+  tasks: [reg, cls, multi]
+  flex: 3
+  interp: 0
+  tune: "layers, units, dropout, weight decay, learning rate, epochs"
+  assume: "Large n relative to the number of weights, or strong regularization"
+  good: "Large data sets with complex structure (MNIST: 784 inputs, 10 classes)"
+  watch: "Tens of thousands of weights — on small tabular data, tuned boosting or a GAM usually wins"
+  with: [backprop, sgd, dropout, multinom]
+  vs: [boosting, rf]
+  py: ["torch.nn.Sequential", "sklearn.neural_network.MLPClassifier"]
+  goals: [pred]
+  regimes: [large]
+  bad: [small]
+  data: [tabular, image]
+  shape: [complex]
+  stage: 3
+
+- id: cnn
+  n: 96
+  sym: Cv
+  name: "Convolutional neural networks"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.3"
+  kind: model
+  year: "1998"
+  ref: "LeCun, Bottou, Bengio & Haffner, 1998 — Gradient-Based Learning Applied to Document Recognition"
+  url: "https://doi.org/10.1109/5.726791"
+  what: "Networks for images: convolution layers slide small learned filters across the image to detect local patterns, pooling layers shrink the maps, and stacking them builds edges into textures into object parts."
+  tasks: [cls, multi, reg]
+  flex: 3
+  interp: 0
+  tune: "architecture (filters, layers), augmentation, dropout, learning rate"
+  assume: "Spatial structure: nearby pixels are related; translation invariance"
+  good: "Images, audio spectrograms, any grid-structured input"
+  watch: "Needs many labelled images — start from a pretrained network"
+  with: [pool, augment, pretrain, dropout]
+  vs: [mlp]
+  py: ["torch.nn.Conv2d, nn.MaxPool2d", "torchvision.models"]
+  goals: [pred]
+  regimes: [large]
+  bad: [small]
+  data: [image]
+  shape: [complex]
+  stage: 3
+
+- id: pool
+  n: 97
+  sym: Pg
+  name: "Convolution & pooling layers"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.3.1"
+  kind: concept
+  year: "1980"
+  ref: "Fukushima, 1980 — Neocognitron"
+  url: "https://doi.org/10.1007/BF00344251"
+  what: "A convolution filter is a small weight array applied at every position — the same weights everywhere, so few parameters. Max pooling keeps the largest value in each 2 × 2 block, halving each dimension and adding a little location invariance."
+  eq: '$\text{feature}(i,j)=\sum_{a,b}w_{ab}\,x_{i+a,\,j+b},\qquad \text{maxpool}=\max_{(a,b)\in2\times2}\text{feature}$'
+  tasks: [cls, multi, reg]
+  good: "Understanding why CNNs need far fewer weights than fully connected networks"
+  watch: "Filters are learned, not designed; the first layer typically finds edges and colour blobs"
+  with: [cnn]
+  vs: []
+  py: ["torch.nn.Conv2d", "torch.nn.MaxPool2d"]
+  goals: [pred]
+  regimes: [large]
+  data: [image]
+  shape: [complex]
+  stage: 3
+
+- id: augment
+  n: 98
+  sym: Da
+  name: "Data augmentation"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.3.4"
+  kind: method
+  year: "2012"
+  ref: "Krizhevsky, Sutskever & Hinton, 2012 — ImageNet Classification with Deep CNNs"
+  url: "https://doi.org/10.1145/3065386"
+  what: "Replicate each training image with random natural distortions — shifts, flips, crops, rotations, colour jitter — that leave the label unchanged. More effective data, and a form of ridge-like regularization."
+  tasks: [cls, multi]
+  good: "Small image data sets; teaching the network which variations do not matter"
+  watch: "Only use distortions that preserve the label (do not flip digits 6 and 9)"
+  with: [cnn, dropout]
+  vs: []
+  py: ["torchvision.transforms.RandomResizedCrop, RandomHorizontalFlip"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [image]
+  shape: [complex]
+  stage: 1
+
+- id: pretrain
+  n: 99
+  sym: Tr
+  name: "Pretrained networks & transfer learning"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.3.5"
+  kind: method
+  year: "2014"
+  ref: "Yosinski, Clune, Bengio & Lipson, 2014 — How Transferable Are Features?"
+  url: "https://arxiv.org/abs/1411.1792"
+  what: "Start from a network trained on millions of images (ResNet on ImageNet) and reuse its layers: classify directly, or retrain only the last layer — or fine-tune all — on your few hundred images."
+  tasks: [cls, multi, reg]
+  good: "State-of-the-art accuracy with little data and compute"
+  watch: "The source domain must resemble yours; match its input preprocessing exactly"
+  with: [cnn, augment]
+  vs: []
+  py: ["torchvision.models.resnet50(weights='IMAGENET1K_V2')"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [image, text]
+  shape: [complex]
+  stage: 3
+
+- id: bow
+  n: 100
+  sym: Wb
+  name: "Bag-of-words & word embeddings"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.4"
+  kind: method
+  year: "2013"
+  ref: "Salton, 1975 (vector space); Mikolov et al., 2013 — word2vec"
+  url: "https://arxiv.org/abs/1301.3781"
+  what: "Turn a document into features: a 0/1 or count vector over a dictionary of the 10 000 most common words (order ignored), or a sequence of dense embedding vectors in which similar words sit close together."
+  tasks: [cls, multi, reg]
+  good: "Sentiment and topic classification; a lasso-logistic on bag-of-words is a strong baseline"
+  watch: "Bag-of-words loses order and negation (‘not good’); vocabularies are huge and sparse"
+  with: [lasso, logit, rnn, nbayes]
+  vs: []
+  py: ["sklearn.feature_extraction.text.CountVectorizer", "torch.nn.Embedding"]
+  goals: [pred]
+  regimes: [large, highdim]
+  data: [text]
+  shape: [linear, complex]
+  stage: 1
+
+- id: rnn
+  n: 101
+  sym: Rn
+  name: "Recurrent neural networks & LSTM"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.5"
+  kind: model
+  year: "1997"
+  ref: "Elman, 1990; Hochreiter & Schmidhuber, 1997 — Long Short-Term Memory"
+  url: "https://doi.org/10.1162/neco.1997.9.8.1735"
+  what: "Process a sequence one element at a time, carrying a hidden state that summarises everything seen so far; the same weights are reused at every step. LSTM cells add gates that let information survive long gaps."
+  eq: '$A_\ell=g\big(w_0+WX_\ell+UA_{\ell-1}\big),\qquad O_\ell=\beta_0+\beta^\top A_\ell$'
+  tasks: [cls, reg, multi]
+  flex: 3
+  interp: 0
+  tune: "hidden units, layers, sequence length, dropout"
+  assume: "Order matters; the same dynamics apply at every step"
+  good: "Documents, speech, time series, any sequence"
+  watch: "Plain RNNs forget quickly (vanishing gradients); transformers have largely replaced them for text"
+  with: [bow, arts, attention]
+  vs: [mlp, arts]
+  py: ["torch.nn.LSTM", "torch.nn.RNN"]
+  goals: [pred]
+  regimes: [large]
+  bad: [small]
+  data: [text, seq]
+  shape: [complex]
+  stage: 3
+
+- id: arts
+  n: 102
+  sym: Ts
+  name: "Time-series forecasting & autoregression"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.5.2"
+  kind: model
+  year: "1927"
+  ref: "Yule, 1927; Box & Jenkins, 1970"
+  url: "https://doi.org/10.1098/rsta.1927.0007"
+  what: "Predict the next value from the previous L values (lags), optionally with other series as covariates. A linear AR(L) model is the baseline an RNN must beat — and on the NYSE data it is hard to beat."
+  eq: '$\hat v_t=\beta_0+\beta_1v_{t-1}+\beta_2v_{t-2}+\cdots+\beta_Lv_{t-L}$'
+  tasks: [reg]
+  flex: 1
+  interp: 2
+  tune: "lag length L (by time-ordered validation)"
+  assume: "Stationarity — the relationship is stable over time"
+  good: "Short-term forecasts with an interpretable, quick baseline"
+  watch: "Never shuffle time: validate on later data than you train on"
+  with: [rnn, corrErr]
+  vs: [rnn]
+  py: ["statsmodels.tsa.ar_model.AutoReg", "sklearn on a lagged design matrix"]
+  goals: [pred]
+  regimes: [small, large]
+  data: [seq]
+  shape: [linear]
+  stage: 3
+
+- id: backprop
+  n: 103
+  sym: Bp
+  name: "Backpropagation"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.7.1"
+  kind: algorithm
+  year: "1986"
+  ref: "Rumelhart, Hinton & Williams, 1986 — Learning Representations by Back-Propagating Errors"
+  url: "https://doi.org/10.1038/323533a0"
+  what: "Compute the gradient of the loss with respect to every weight by the chain rule, in one backward pass that reuses the activations from the forward pass. The cost is about twice a forward pass, whatever the number of weights."
+  eq: '$\frac{\partial R_i}{\partial w_{kj}}=\frac{\partial R_i}{\partial f}\cdot\frac{\partial f}{\partial A_k}\cdot\frac{\partial A_k}{\partial z_{ik}}\cdot\frac{\partial z_{ik}}{\partial w_{kj}}=-\big(y_i-f(x_i)\big)\,\beta_k\,g^\prime(z_{ik})\,x_{ij}$'
+  tasks: [reg, cls, multi]
+  good: "Training any differentiable model, however deep"
+  watch: "Gradients can vanish or explode through many layers — ReLU, normalization and careful init help"
+  with: [sgd, snn, mlp]
+  vs: []
+  py: ["loss.backward() (PyTorch autograd)"]
+  goals: [pred]
+  regimes: [large]
+  data: [any]
+  shape: [complex]
+  stage: 3
+
+- id: sgd
+  n: 104
+  sym: Sg
+  name: "Stochastic gradient descent"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.7.2"
+  kind: algorithm
+  year: "1951"
+  ref: "Robbins & Monro, 1951 — A Stochastic Approximation Method"
+  url: "https://doi.org/10.1214/aoms/1177729586"
+  what: "Step the weights against the gradient computed on a small random minibatch rather than all n observations. Each step is cheap and noisy; one pass through the data is an epoch. The noise itself regularizes."
+  eq: '$\theta^{(t+1)}=\theta^{(t)}-\rho\,\nabla_\theta\frac{1}{|B_t|}\sum_{i\in B_t}L\big(y_i,f_\theta(x_i)\big)$'
+  tasks: [reg, cls, multi]
+  good: "Fitting models to data too big for memory or for Newton’s method"
+  watch: "The learning rate ρ is the most important tuning parameter; Adam and schedules help"
+  with: [backprop, earlystop, dropout]
+  vs: []
+  py: ["torch.optim.SGD", "torch.optim.Adam", "sklearn SGDRegressor"]
+  goals: [pred]
+  regimes: [large]
+  data: [any]
+  shape: [linear, complex]
+  stage: 3
+
+- id: dropout
+  n: 105
+  sym: Do
+  name: "Dropout"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.7.3"
+  kind: method
+  year: "2014"
+  ref: "Srivastava, Hinton, Krizhevsky, Sutskever & Salakhutdinov, 2014"
+  url: "https://jmlr.org/papers/v15/srivastava14a.html"
+  what: "During training, set each hidden unit to zero with probability φ and scale the survivors by 1/(1 − φ). Units cannot rely on particular partners, so the network behaves like an average of many thinned networks."
+  tasks: [reg, cls, multi]
+  good: "Regularizing large fully connected layers"
+  watch: "Switch it off at prediction time (model.eval())"
+  with: [mlp, cnn, earlystop]
+  vs: [ridge]
+  py: ["torch.nn.Dropout(p=0.4)"]
+  goals: [pred]
+  regimes: [large]
+  data: [any]
+  shape: [complex]
+  stage: 3
+
+- id: earlystop
+  n: 106
+  sym: Es
+  name: "Weight decay & early stopping"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.7.2"
+  kind: method
+  year: "1990"
+  ref: "Morgan & Bourlard, 1990 (early stopping); Krogh & Hertz, 1992 (weight decay)"
+  url: "https://papers.nips.cc/paper/563-a-simple-weight-decay-can-improve-generalization"
+  what: "Weight decay adds a ridge penalty λΣw² to the loss. Early stopping halts SGD when validation error stops falling — for a linear model it is close to ridge with λ shrinking as training continues."
+  eq: '$R(\theta;\lambda)=-\sum_i\sum_my_{im}\log f_m(x_i)+\lambda\sum_jw_j^2$'
+  tasks: [reg, cls, multi]
+  good: "Controlling the effective flexibility of heavily parameterized models"
+  watch: "Keep a validation set separate from the final test set"
+  with: [sgd, dropout, boosting]
+  vs: []
+  py: ["torch.optim.AdamW(weight_decay=…)", "keep the best epoch on validation"]
+  goals: [pred]
+  regimes: [large]
+  data: [any]
+  shape: [complex]
+  stage: 4
+
+- id: ddescent
+  n: 107
+  sym: Dd
+  name: "Interpolation & double descent"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.8"
+  kind: concept
+  year: "2019"
+  ref: "Belkin, Hsu, Ma & Mandal, 2019 — Reconciling Modern Machine-Learning Practice and the Bias–Variance Trade-Off"
+  url: "https://doi.org/10.1073/pnas.1903070116"
+  what: "As parameters pass the number of observations, test error can spike at the interpolation threshold and then fall again: among the many perfect fits, minimum-norm or SGD solutions are smooth. It does not contradict the bias–variance trade-off."
+  eq: '$\hat\beta=\arg\min\{\|\beta\|_2:\ X\beta=y\}=X^\top(XX^\top)^{-1}y\quad(p>n)$'
+  tasks: [reg, cls]
+  good: "Explaining why huge networks that fit the training data exactly can still generalise"
+  watch: "Well-regularized models usually do as well or better without interpolating"
+  with: [biasvar, ridge, mlp]
+  vs: []
+  py: ["numpy.linalg.lstsq (minimum-norm)", "numpy.linalg.pinv"]
+  goals: [pred]
+  regimes: [highdim]
+  data: [any]
+  shape: [complex]
+  stage: 5
+
+- id: attention
+  n: 108
+  sym: At
+  name: "Attention & transformers"
+  fam: dl
+  ch: 10_deep_learning
+  sec: "10.5.3"
+  kind: model
+  year: "2017"
+  ref: "Vaswani et al., 2017 — Attention Is All You Need"
+  url: "https://arxiv.org/abs/1706.03762"
+  what: "Instead of passing a hidden state step by step, every position computes a weighted average of all others, with weights from learned query–key similarity. Parallel, long-range — the architecture behind modern language models. Beyond ISLP’s core coverage."
+  eq: '$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)V$'
+  tasks: [cls, multi, reg]
+  flex: 3
+  interp: 0
+  tune: "layers, heads, width; usually pretrained"
+  assume: "Very large data or a pretrained model"
+  good: "Text and any long sequence; the default starting point for language tasks in 2026"
+  watch: "Quadratic cost in sequence length; fine-tune a pretrained model rather than training from scratch"
+  with: [pretrain, rnn, bow]
+  vs: [rnn]
+  py: ["torch.nn.MultiheadAttention", "transformers (Hugging Face)"]
+  goals: [pred]
+  regimes: [large]
+  bad: [small]
+  data: [text, seq, image]
+  shape: [complex]
+  stage: 3
+
+# ================================================================ survival analysis (ch 11)
+- id: censor
+  n: 109
+  sym: Ce
+  name: "Survival & censoring times"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.1"
+  kind: concept
+  year: "1958"
+  ref: "Kaplan & Meier, 1958; Klein & Moeschberger, 2003"
+  url: "https://doi.org/10.1007/b97377"
+  what: "For each subject we observe Y = min(T, C), the earlier of the event time T and the censoring time C, and a flag δ saying which came first. A censored subject is known to have survived at least until C — information, not missing data."
+  eq: '$Y=\min(T,C),\qquad \delta=\begin{cases}1&T\le C\ \ (\text{event observed})\\0&T>C\ \ (\text{censored})\end{cases}$'
+  tasks: [surv]
+  good: "Using every subject, including those still alive when the study ends"
+  watch: "Methods assume censoring is independent of the event (non-informative) — patients who drop out because they are sicker break it"
+  with: [km, cox, hazard]
+  vs: []
+  py: ["lifelines (Y=duration, δ=event)", "statsmodels.duration"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 0
+
+- id: km
+  n: 110
+  sym: Km
+  name: "Kaplan–Meier estimator"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.3"
+  kind: method
+  year: "1958"
+  ref: "Kaplan & Meier, 1958 — Nonparametric Estimation from Incomplete Observations"
+  url: "https://doi.org/10.1080/01621459.1958.10501452"
+  what: "Estimate the survival curve S(t) = Pr(T > t) as a product, over the distinct event times, of the fraction of those still at risk who survive each one. A step function that drops at each death and ignores no one."
+  eq: '$\hat S(d_k)=\prod_{j=1}^k\frac{r_j-q_j}{r_j}\qquad(r_j=\text{at risk},\ q_j=\text{events at }d_j)$'
+  tasks: [surv]
+  flex: 2
+  interp: 3
+  tune: "none"
+  assume: "Non-informative censoring"
+  good: "Describing survival in one or a few groups; the first plot in any survival analysis"
+  watch: "Unstable in the right tail where few subjects remain at risk; cannot adjust for covariates"
+  with: [censor, logrank, cox]
+  vs: [cox]
+  py: ["lifelines.KaplanMeierFitter", "statsmodels.duration.SurvfuncRight"]
+  goals: [infer, explore]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 2
+
+- id: logrank
+  n: 111
+  sym: Lt
+  name: "Log-rank test"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.4"
+  kind: test
+  year: "1966"
+  ref: "Mantel, 1966; Peto & Peto, 1972"
+  url: "https://doi.org/10.2307/2344317"
+  what: "Compare survival in two groups: at each event time, compare the number of events in group 1 with the number expected if the groups were the same; sum over times and standardize. Asymptotically normal under H₀."
+  eq: '$W=\frac{\sum_{k=1}^K\big(q_{1k}-\mu_k\big)}{\sqrt{\sum_{k=1}^K\mathrm{Var}(q_{1k})}},\qquad \mu_k=\frac{r_{1k}}{r_k}q_k$'
+  tasks: [surv, test]
+  good: "Testing whether survival differs between groups, using censored data correctly"
+  watch: "Low power when hazards cross; equals the score test of a Cox model with one binary predictor"
+  with: [km, cox, hyptest]
+  vs: []
+  py: ["lifelines.statistics.logrank_test", "statsmodels.duration.survdiff"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: hazard
+  n: 112
+  sym: Hz
+  name: "Hazard function"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.5.1"
+  kind: concept
+  year: "1972"
+  ref: "Cox, 1972; Kalbfleisch & Prentice, 1980"
+  url: "https://doi.org/10.1002/9781118032985"
+  what: "The instantaneous rate of the event at time t among those still at risk — the death rate per unit time given survival so far. It determines the survival curve and is the natural object to model with covariates."
+  eq: '$h(t)=\lim_{\Delta t\to0}\frac{\Pr(t<T\le t+\Delta t\mid T>t)}{\Delta t}=\frac{f(t)}{S(t)},\qquad S(t)=e^{-\int_0^th(u)\,du}$'
+  tasks: [surv]
+  good: "Expressing risk that changes over time (e.g. high just after surgery)"
+  watch: "A hazard is a rate, not a probability; it can exceed 1"
+  with: [cox, km, censor]
+  vs: []
+  py: ["lifelines.NelsonAalenFitter (cumulative hazard)"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [smooth]
+  stage: 0
+
+- id: cox
+  n: 113
+  sym: Co
+  name: "Cox proportional hazards"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.5.2"
+  kind: model
+  year: "1972"
+  ref: "Cox, 1972 — Regression Models and Life-Tables"
+  url: "https://doi.org/10.1111/j.2517-6161.1972.tb00899.x"
+  what: "Model each subject’s hazard as a shared, unspecified baseline hazard times exp(xᵀβ). The partial likelihood estimates β without ever estimating the baseline; e^β is a hazard ratio."
+  eq: '$h(t\mid x_i)=h_0(t)\exp\Big(\sum_{j=1}^px_{ij}\beta_j\Big),\qquad PL(\beta)=\prod_{i:\,\delta_i=1}\frac{\exp(x_i^\top\beta)}{\sum_{i^\prime:\,y_{i^\prime}\ge y_i}\exp(x_{i^\prime}^\top\beta)}$'
+  tasks: [surv]
+  flex: 0
+  interp: 3
+  tune: "predictors; a penalty for many predictors"
+  assume: "Proportional hazards: the hazard ratio between any two subjects is constant over time"
+  good: "Adjusted, interpretable effects on survival; the workhorse of clinical research"
+  watch: "Check the proportional-hazards assumption; there is no intercept (absorbed into h₀)"
+  with: [km, coxpen, phcheck, cindex]
+  vs: [km]
+  py: ["lifelines.CoxPHFitter", "statsmodels.duration.hazard_regression.PHReg"]
+  goals: [infer, pred]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: coxpen
+  n: 114
+  sym: Pz
+  name: "Penalized Cox (lasso & ridge)"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.6"
+  kind: model
+  year: "1997"
+  ref: "Tibshirani, 1997 — The Lasso Method for Variable Selection in the Cox Model"
+  url: "https://doi.org/10.1002/(SICI)1097-0258(19970228)16:4<385::AID-SIM380>3.0.CO;2-3"
+  what: "Minimise minus the log partial likelihood plus a lasso or ridge penalty. Selects among many predictors (genes, words) for survival; tune λ by cross-validated partial likelihood or C-index."
+  eq: '$-\log PL(\beta)+\lambda\sum_{j=1}^p|\beta_j|$'
+  tasks: [surv]
+  flex: 0
+  interp: 3
+  tune: "λ (and α for elastic net)"
+  assume: "Proportional hazards; standardized predictors"
+  good: "Survival with p ≫ n — gene-expression signatures, the Publication data’s many features"
+  watch: "Evaluate on held-out data with a censoring-aware metric"
+  with: [cox, lasso, cindex]
+  vs: [cox]
+  py: ["lifelines.CoxPHFitter(penalizer=…, l1_ratio=…)", "scikit-survival CoxnetSurvivalAnalysis"]
+  goals: [pred, infer]
+  regimes: [small, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 3
+
+- id: cindex
+  n: 115
+  sym: Cn
+  name: "Concordance (C-index) & survival AUC"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.7.1"
+  kind: metric
+  year: "1982"
+  ref: "Harrell, Califf, Pryor, Lee & Rosati, 1982 — Evaluating the Yield of Medical Tests"
+  url: "https://doi.org/10.1001/jama.1982.03320430047030"
+  what: "Among comparable pairs of subjects (the earlier time is an observed event), the fraction in which the model gave the higher risk score to the one who failed first. The survival analogue of the AUC."
+  eq: '$C=\frac{\sum_{i,i^\prime:\,y_i>y_{i^\prime}}I(\hat\eta_{i^\prime}>\hat\eta_i)\,\delta_{i^\prime}}{\sum_{i,i^\prime:\,y_i>y_{i^\prime}}\delta_{i^\prime}}$'
+  tasks: [surv]
+  good: "Judging a survival model’s ranking on test data despite censoring"
+  watch: "Harrell’s C depends on the censoring distribution; Uno’s version corrects it"
+  with: [cox, coxpen, roc]
+  vs: []
+  py: ["lifelines.utils.concordance_index", "sksurv.metrics.concordance_index_censored"]
+  goals: [pred]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear, complex]
+  stage: 5
+
+- id: phcheck
+  n: 116
+  sym: Ph
+  name: "Checking proportional hazards & time-dependent covariates"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.7.4"
+  kind: diagnostic
+  year: "1994"
+  ref: "Grambsch & Therneau, 1994 — Proportional Hazards Tests Based on Weighted Residuals"
+  url: "https://doi.org/10.1093/biomet/81.3.515"
+  what: "Under proportional hazards, log(−log Ŝ(t)) curves for two groups are parallel and scaled Schoenfeld residuals show no trend over time. A covariate whose value changes during follow-up (a transplant) enters as a time-dependent covariate."
+  tasks: [surv]
+  good: "Validating the key assumption of a Cox model"
+  watch: "Fix violations by stratifying, adding time interactions, or modelling a time-varying effect"
+  with: [cox, km]
+  vs: []
+  py: ["lifelines CoxPHFitter.check_assumptions", "statsmodels PHReg strata"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 5
+
+- id: survtree
+  n: 117
+  sym: Sx
+  name: "Survival trees & forests"
+  fam: surv
+  ch: 11_survival_analysis
+  sec: "11.7.5"
+  kind: model
+  year: "2008"
+  ref: "LeBlanc & Crowley, 1992; Ishwaran, Kogalur, Blackstone & Lauer, 2008 — Random Survival Forests"
+  url: "https://doi.org/10.1214/08-AOAS169"
+  what: "Grow trees with a split criterion suited to censored data — maximise the log-rank statistic between daughters — and average many of them into a random survival forest."
+  tasks: [surv]
+  flex: 3
+  interp: 1
+  tune: "tree size; forest parameters"
+  assume: "Non-informative censoring"
+  good: "Non-linear and interaction effects on survival without proportional hazards"
+  watch: "Harder to interpret than Cox; compare by C-index"
+  with: [regtree, rf, logrank]
+  vs: [cox]
+  py: ["sksurv.ensemble.RandomSurvivalForest", "sksurv.tree.SurvivalTree"]
+  goals: [pred]
+  regimes: [large]
+  data: [tabular]
+  shape: [complex]
+  stage: 3
+
+# ================================================================ PCA & matrix completion (ch 12)
+- id: pca
+  n: 118
+  sym: Pa
+  name: "Principal components analysis"
+  fam: uns
+  ch: 12_unsupervised_learning
+  sec: "12.2"
+  kind: method
+  year: "1901"
+  ref: "Pearson, 1901; Hotelling, 1933"
+  url: "https://doi.org/10.1080/14786440109462720"
+  what: "Find the directions in which the data vary most: the first principal component is the normalized linear combination of the predictors with the largest variance, the second the largest among those uncorrelated with the first, and so on."
+  eq: '$\phi_1=\arg\max_{\|\phi\|_2=1}\ \frac1n\sum_{i=1}^n\Big(\sum_{j=1}^p\phi_jx_{ij}\Big)^2,\qquad Z_1=X\phi_1$'
+  tasks: [uns]
+  flex: 0
+  interp: 2
+  tune: "number of components M (scree plot, PVE, or CV if used downstream)"
+  assume: "Centred (usually scaled) variables; linear structure"
+  good: "Visualising many variables in 2D; compressing correlated predictors; denoising"
+  watch: "Scale first unless variables share units; components are linear and may not be meaningful"
+  with: [standardize, loadings, pve, pcr]
+  vs: [kmeans]
+  py: ["sklearn.decomposition.PCA", "numpy.linalg.svd"]
+  goals: [explore]
+  regimes: [small, large, highdim]
+  data: [tabular, image]
+  shape: [linear]
+  stage: 2
+
+- id: loadings
+  n: 119
+  sym: Bl
+  name: "Loadings, scores & the biplot"
+  fam: uns
+  ch: 12_unsupervised_learning
+  sec: "12.2.1"
+  kind: concept
+  year: "1971"
+  ref: "Gabriel, 1971 — The Biplot Graphic Display of Matrices"
+  url: "https://doi.org/10.1093/biomet/58.3.453"
+  what: "Loadings φⱼₘ say how each variable builds a component; scores zᵢₘ place each observation on it. A biplot draws both at once: points for observations, arrows for variables, on the first two components."
+  eq: '$z_{im}=\sum_{j=1}^p\phi_{jm}x_{ij},\qquad \sum_{j=1}^p\phi_{jm}^2=1$'
+  tasks: [uns]
+  good: "Reading what a component means (‘crime’, ‘urbanization’)"
+  watch: "Signs are arbitrary — a flipped loading vector is the same component"
+  with: [pca, pve]
+  vs: []
+  py: ["pca.components_ (loadings)", "pca.transform(X) (scores)"]
+  goals: [explore]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 2
+
+- id: pve
+  n: 120
+  sym: Ve
+  name: "Proportion of variance explained & scree plot"
+  fam: uns
+  ch: 12_unsupervised_learning
+  sec: "12.2.3"
+  kind: metric
+  year: "1966"
+  ref: "Cattell, 1966 — The Scree Test for the Number of Factors"
+  url: "https://doi.org/10.1207/s15327906mbr0102_10"
+  what: "Each component explains a share of the total variance; the shares add to one. Plot them (the scree plot) and look for an elbow, or keep enough components to reach a target cumulative PVE."
+  eq: '$\mathrm{PVE}_m=\frac{\sum_iz_{im}^2}{\sum_j\sum_ix_{ij}^2}=\frac{d_m^2}{\sum_kd_k^2}\quad(\text{singular values }d_k)$'
+  tasks: [uns]
+  good: "Deciding how many components are worth looking at"
+  watch: "There is no single right answer; elbows are often ambiguous"
+  with: [pca, loadings]
+  vs: []
+  py: ["pca.explained_variance_ratio_"]
+  goals: [explore]
+  regimes: [small, large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 2
+
+- id: lowrank
+  n: 121
+  sym: Lw
+  name: "PCA as best low-rank approximation"
+  fam: uns
+  ch: 12_unsupervised_learning
+  sec: "12.2.2"
+  kind: concept
+  year: "1936"
+  ref: "Eckart & Young, 1936 — The Approximation of One Matrix by Another of Lower Rank"
+  url: "https://doi.org/10.1007/BF02288367"
+  what: "The first M principal component score and loading vectors give the rank-M matrix closest to X in squared error. PCA finds the M-dimensional plane closest to the observations."
+  eq: '$\min_{A\in\mathbb R^{n\times M},\,B\in\mathbb R^{p\times M}}\ \sum_{i,j}\Big(x_{ij}-\sum_{m=1}^Ma_{im}b_{jm}\Big)^2\ \text{ solved by scores and loadings}$'
+  tasks: [uns]
+  good: "Compression and the foundation for matrix completion"
+  watch: "Squared error is dominated by large-variance variables — scale them"
+  with: [pca, mcomplete]
+  vs: []
+  py: ["numpy.linalg.svd(X, full_matrices=False)"]
+  goals: [explore]
+  regimes: [small, large, highdim]
+  data: [tabular, image]
+  shape: [linear]
+  stage: 2
+
+- id: mcomplete
+  n: 122
+  sym: Mc
+  name: "Missing values & matrix completion"
+  fam: uns
+  ch: 12_unsupervised_learning
+  sec: "12.3"
+  kind: method
+  year: "2010"
+  ref: "Mazumder, Hastie & Tibshirani, 2010 — Spectral Regularization Algorithms (soft-impute)"
+  url: "https://jmlr.org/papers/v11/mazumder10a.html"
+  what: "Fill the missing entries of a matrix by fitting a low-rank approximation to the observed ones: impute, take a rank-M SVD, re-impute the missing cells from it, repeat. The engine of recommender systems."
+  eq: '$\min_{A,B}\ \sum_{(i,j)\in\mathcal O}\Big(x_{ij}-\sum_{m=1}^Ma_{im}b_{jm}\Big)^2$'
+  tasks: [uns]
+  good: "Missing-at-random entries with correlated variables; ratings matrices (Netflix)"
+  watch: "Assumes the missingness is unrelated to the missing value"
+  with: [lowrank, pca]
+  vs: []
+  py: ["hand-written SVD loop", "sklearn.impute.IterativeImputer (alternative)"]
+  goals: [explore, pred]
+  regimes: [large, highdim]
+  data: [tabular]
+  shape: [linear]
+  stage: 1
+
+# ================================================================ clustering (ch 12)
+- id: kmeans
+  n: 123
+  sym: Kc
+  name: "K-means clustering"
+  fam: clu
+  ch: 12_unsupervised_learning
+  sec: "12.4.1"
+  kind: method
+  year: "1957"
+  ref: "Lloyd, 1957 (published 1982); MacQueen, 1967"
+  url: "https://doi.org/10.1109/TIT.1982.1056489"
+  what: "Partition the observations into K clusters that minimise total within-cluster variation. Lloyd’s algorithm alternates: assign each point to its nearest centroid, move each centroid to the mean of its points."
+  eq: '$\min_{C_1,\dots,C_K}\ \sum_{k=1}^K\frac{1}{|C_k|}\sum_{i,i^\prime\in C_k}\sum_{j=1}^p(x_{ij}-x_{i^\prime j})^2$'
+  tasks: [uns]
+  flex: 1
+  interp: 2
+  tune: "K; number of random starts"
+  assume: "Roughly spherical, similarly sized clusters; scaled variables"
+  good: "Fast segmentation of many observations"
+  watch: "Finds a local optimum — run many random starts (n_init) and keep the best"
+  with: [standardize, pca, clustprac]
+  vs: [hclust]
+  py: ["sklearn.cluster.KMeans(n_clusters=K, n_init=20)"]
+  goals: [explore]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear, smooth]
+  stage: 2
+
+- id: hclust
+  n: 124
+  sym: Hc
+  name: "Hierarchical clustering & dendrograms"
+  fam: clu
+  ch: 12_unsupervised_learning
+  sec: "12.4.2"
+  kind: method
+  year: "1967"
+  ref: "Johnson, 1967 — Hierarchical Clustering Schemes"
+  url: "https://doi.org/10.1007/BF02289588"
+  what: "Agglomerative: start with every observation as its own cluster and repeatedly fuse the two closest, recording the height of each fusion. The resulting dendrogram gives every number of clusters at once — cut it at a height."
+  tasks: [uns]
+  flex: 1
+  interp: 3
+  tune: "linkage, dissimilarity, cut height"
+  assume: "Clusters are nested"
+  good: "Seeing structure at every scale; small to medium n; gene-expression heat maps"
+  watch: "Nested clusters may not exist (best 2 groups by sex, best 3 by nationality); O(n²) memory"
+  with: [linkage, dissim, clustprac]
+  vs: [kmeans]
+  py: ["scipy.cluster.hierarchy.linkage, dendrogram, cut_tree", "sklearn.cluster.AgglomerativeClustering"]
+  goals: [explore]
+  regimes: [small]
+  data: [tabular]
+  shape: [linear, complex]
+  stage: 2
+
+- id: linkage
+  n: 125
+  sym: Lk
+  name: "Linkage: complete, average, single, centroid"
+  fam: clu
+  ch: 12_unsupervised_learning
+  sec: "12.4.2"
+  kind: concept
+  year: "1957"
+  ref: "Sneath, 1957 (single); Sokal & Michener, 1958 (average)"
+  url: "https://doi.org/10.1099/00221287-17-1-201"
+  what: "How the dissimilarity between two groups is defined: the largest (complete), smallest (single), or mean (average) pairwise dissimilarity, or the distance between centroids. Complete and average give balanced trees; single gives chains."
+  eq: '$d_{\text{complete}}(A,B)=\max_{i\in A,i^\prime\in B}d_{ii^\prime},\quad d_{\text{single}}=\min,\quad d_{\text{average}}=\frac{1}{|A||B|}\sum d_{ii^\prime}$'
+  tasks: [uns]
+  good: "Choosing the shape of clusters you want"
+  watch: "Centroid linkage can produce inversions — fusions below earlier ones in the dendrogram"
+  with: [hclust, dissim]
+  vs: []
+  py: ["scipy linkage(method='complete' | 'average' | 'single' | 'centroid' | 'ward')"]
+  goals: [explore]
+  regimes: [small]
+  data: [tabular]
+  shape: [linear, complex]
+  stage: 2
+
+- id: dissim
+  n: 126
+  sym: Di
+  name: "Dissimilarity: Euclidean vs correlation"
+  fam: clu
+  ch: 12_unsupervised_learning
+  sec: "12.4.2"
+  kind: concept
+  year: "1958"
+  ref: "Sokal & Michener, 1958"
+  url: "https://archive.org/details/cbarchive_33927_astatisticalmethodforevaluatin1902"
+  what: "Euclidean distance groups observations with similar values; correlation-based distance groups those with similar profiles, whatever their level — shoppers who buy the same kinds of things, in different amounts."
+  eq: '$d_{\text{euc}}(i,i^\prime)=\|x_i-x_{i^\prime}\|_2,\qquad d_{\text{cor}}(i,i^\prime)=1-\mathrm{cor}(x_i,x_{i^\prime})$'
+  tasks: [uns]
+  good: "Deciding what ‘similar’ should mean before clustering"
+  watch: "The choice matters more than the algorithm; scaling changes Euclidean results"
+  with: [hclust, standardize]
+  vs: []
+  py: ["scipy.spatial.distance.pdist(X, 'euclidean' | 'correlation')"]
+  goals: [explore]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 1
+
+- id: clustprac
+  n: 127
+  sym: Cu
+  name: "Practical issues in clustering"
+  fam: clu
+  ch: 12_unsupervised_learning
+  sec: "12.4.3"
+  kind: concept
+  year: "2001"
+  ref: "Tibshirani, Walther & Hastie, 2001 — the gap statistic"
+  url: "https://doi.org/10.1111/1467-9868.00293"
+  what: "Every clustering decision — scaling, dissimilarity, linkage, K — changes the answer, outliers distort it, and clusters appear in pure noise. Cluster subsets of the data and check whether the groups persist."
+  tasks: [uns]
+  good: "Treating clusters as a starting point for science, not the absolute truth"
+  watch: "There is no test error to tune against; report how robust the clusters are"
+  with: [kmeans, hclust, standardize]
+  vs: []
+  py: ["sklearn.metrics.silhouette_score", "re-cluster bootstrap samples"]
+  goals: [explore]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear, complex]
+  stage: 5
+
+# ================================================================ multiple testing (ch 13)
+- id: hyptest
+  n: 128
+  sym: Hp
+  name: "Hypothesis tests & p-values"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.1.1"
+  kind: test
+  year: "1925"
+  ref: "Fisher, 1925; Neyman & Pearson, 1933"
+  url: "https://doi.org/10.1098/rsta.1933.0009"
+  what: "State H₀, compute a test statistic, and find the p-value: the probability, if H₀ were true, of a statistic at least as extreme as the one observed. Reject H₀ when the p-value is below α."
+  eq: '$p=\Pr_{H_0}\big(|T|\ge|t_{\text{obs}}|\big),\qquad \text{under } H_0,\ \ p\sim\mathrm{Uniform}(0,1)$'
+  tasks: [test]
+  good: "Deciding whether an effect is distinguishable from noise"
+  watch: "A p-value is not the probability H₀ is true, and ‘not rejected’ is not ‘H₀ accepted’"
+  with: [errtypes, ttest, fwer, fdr]
+  vs: []
+  py: ["scipy.stats.ttest_ind", "statsmodels results.pvalues"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear]
+  stage: 6
+
+- id: errtypes
+  n: 129
+  sym: Ty
+  name: "Type I & II errors, power"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.1.2"
+  kind: concept
+  year: "1933"
+  ref: "Neyman & Pearson, 1933 — On the Problem of the Most Efficient Tests"
+  url: "https://doi.org/10.1098/rsta.1933.0009"
+  what: "A Type I error rejects a true null (a false positive) and happens with probability α; a Type II error fails to reject a false null. Power, 1 − Pr(Type II), grows with effect size and sample size."
+  eq: '$\alpha=\Pr(\text{reject }H_0\mid H_0\text{ true}),\qquad \text{power}=\Pr(\text{reject }H_0\mid H_a\text{ true})$'
+  tasks: [test]
+  good: "Planning studies and reading results with both errors in mind"
+  watch: "Lowering α to protect against Type I errors always costs power"
+  with: [hyptest, fwer]
+  vs: []
+  py: ["statsmodels.stats.power.TTestIndPower"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear]
+  stage: 6
+
+- id: fwer
+  n: 130
+  sym: Bn
+  name: "Family-wise error rate & Bonferroni"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.3"
+  kind: method
+  year: "1936"
+  ref: "Bonferroni, 1936; Dunn, 1961"
+  url: "https://doi.org/10.1080/01621459.1961.10482090"
+  what: "Testing m true nulls at level α makes at least one false rejection likely: 1 − (1 − α)ᵐ. The FWER is the probability of any false rejection; rejecting only p-values below α/m keeps it at most α, for any dependence."
+  eq: '$\mathrm{FWER}=\Pr(V\ge1)\le\sum_{j=1}^m\Pr(p_j\le\alpha/m)=\alpha$'
+  tasks: [test]
+  good: "A few tests where any false positive is costly"
+  watch: "Very conservative for large m: power collapses"
+  with: [holm, hyptest]
+  vs: [fdr, holm]
+  py: ["statsmodels.stats.multitest.multipletests(p, method='bonferroni')"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear]
+  stage: 6
+
+- id: holm
+  n: 131
+  sym: Ho
+  name: "Holm’s step-down procedure"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.3.2"
+  kind: method
+  year: "1979"
+  ref: "Holm, 1979 — A Simple Sequentially Rejective Multiple Test Procedure"
+  url: "https://www.jstor.org/stable/4615733"
+  what: "Sort the p-values; compare the smallest with α/m, the next with α/(m − 1), and so on, stopping at the first that fails. Controls the FWER under any dependence and always rejects at least as much as Bonferroni."
+  eq: '$L=\min\Big\{j:\ p_{(j)}>\frac{\alpha}{m+1-j}\Big\};\ \ \text{reject } H_{0(1)},\dots,H_{0(L-1)}$'
+  tasks: [test]
+  good: "FWER control with free extra power — use it instead of Bonferroni"
+  watch: "Still FWER: conservative when m is in the thousands"
+  with: [fwer, hyptest]
+  vs: [fwer, fdr]
+  py: ["multipletests(p, method='holm')"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear]
+  stage: 6
+
+- id: tukey
+  n: 132
+  sym: Tk
+  name: "Tukey & Scheffé"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.3.2"
+  kind: method
+  year: "1953"
+  ref: "Tukey, 1953 (honestly significant difference); Scheffé, 1953"
+  url: "https://doi.org/10.2307/2333008"
+  what: "Specialised FWER procedures. Tukey’s method tests all pairwise differences between group means using the studentized range; Scheffé’s allows any linear contrast, even one chosen after looking at the data."
+  tasks: [test]
+  good: "All pairwise comparisons after an ANOVA (Tukey); post-hoc contrasts (Scheffé)"
+  watch: "Tied to specific settings; use Holm for general collections of tests"
+  with: [fwer, ftest]
+  vs: [holm]
+  py: ["statsmodels.stats.multicomp.pairwise_tukeyhsd"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [tabular]
+  shape: [linear]
+  stage: 6
+
+- id: fdr
+  n: 133
+  sym: Fd
+  name: "False discovery rate & Benjamini–Hochberg"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.4"
+  kind: method
+  year: "1995"
+  ref: "Benjamini & Hochberg, 1995 — Controlling the False Discovery Rate"
+  url: "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x"
+  what: "Control the expected fraction of false positives among the rejections, rather than the chance of any. Sort the m p-values and reject all up to the largest p₍ⱼ₎ ≤ qj/m — far more discoveries than FWER methods when m is large."
+  eq: '$\mathrm{FDR}=\mathbb{E}\Big[\frac{V}{\max(R,1)}\Big]\le q\quad\text{rejecting }H_{0(1)},\dots,H_{0(L)},\ L=\max\{j:p_{(j)}\le qj/m\}$'
+  tasks: [test]
+  good: "Screening thousands of genes, drugs or fund managers for follow-up"
+  watch: "Guaranteed for independent or positively dependent p-values; use Benjamini–Yekutieli otherwise"
+  with: [hyptest, permtest, highdim]
+  vs: [fwer, holm]
+  py: ["multipletests(p, method='fdr_bh')", "scipy.stats.false_discovery_control"]
+  goals: [infer, explore]
+  regimes: [large, highdim]
+  data: [any]
+  shape: [linear]
+  stage: 6
+
+- id: permtest
+  n: 134
+  sym: Pm
+  name: "Re-sampling (permutation) p-values & FDR"
+  fam: test
+  ch: 13_multiple_testing
+  sec: "13.5"
+  kind: method
+  year: "1935"
+  ref: "Fisher, 1935 (permutation test); Storey & Tibshirani, 2003 (FDR by resampling)"
+  url: "https://doi.org/10.1073/pnas.1530509100"
+  what: "When the null distribution of a statistic is unknown, build it: shuffle the group labels many times and recompute the statistic. The p-value is the fraction of shuffled statistics as extreme as the observed one; pooling across tests estimates the FDR."
+  eq: '$p_j=\frac{\sum_{j^\prime=1}^m\sum_{b=1}^BI(|T^{*b}_{j^\prime}|\ge|T_j|)}{mB}\quad\text{(pooled null)}$'
+  tasks: [test]
+  good: "Small samples, skewed data, unusual statistics"
+  watch: "Valid only if the labels are exchangeable under H₀; needs many permutations for small p-values"
+  with: [fdr, bootstrap, hyptest]
+  vs: []
+  py: ["scipy.stats.permutation_test", "numpy rng.permutation"]
+  goals: [infer]
+  regimes: [small, large]
+  data: [any]
+  shape: [linear, complex]
+  stage: 6

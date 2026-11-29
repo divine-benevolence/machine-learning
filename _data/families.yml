@@ -1,0 +1,19 @@
+# Families = columns of the Map of Concepts. `b` is the block colour:
+#   b1 foundations & assessment · b2 linear & generalized linear · b3 regularize & reduce
+#   b4 flexible models · b5 survival, structure & testing.   `gap: true` adds space before the column.
+- { id: found, name: "Foundations",            b: b1, ch: 02_statistical_learning }
+- { id: lin,   name: "Linear regression",      b: b2, ch: 03_linear_regression, gap: true }
+- { id: cls,   name: "Classification & GLMs",  b: b2, ch: 04_classification }
+- { id: res,   name: "Resampling",             b: b1, ch: 05_resampling, gap: true }
+- { id: sel,   name: "Subset selection",       b: b1, ch: 06_model_selection }
+- { id: reg,   name: "Shrinkage",              b: b3, ch: 06_model_selection, gap: true }
+- { id: dr,    name: "Dimension reduction",    b: b3, ch: 06_model_selection }
+- { id: nl,    name: "Beyond linearity",       b: b4, ch: 07_beyond_linearity, gap: true }
+- { id: tree,  name: "Decision trees",         b: b4, ch: 08_tree_based_methods }
+- { id: ens,   name: "Tree ensembles",         b: b4, ch: 08_tree_based_methods }
+- { id: svm,   name: "Support vector machines", b: b4, ch: 09_support_vector_machines }
+- { id: dl,    name: "Deep learning",          b: b4, ch: 10_deep_learning }
+- { id: surv,  name: "Survival analysis",      b: b5, ch: 11_survival_analysis, gap: true }
+- { id: uns,   name: "PCA & completion",       b: b5, ch: 12_unsupervised_learning }
+- { id: clu,   name: "Clustering",             b: b5, ch: 12_unsupervised_learning }
+- { id: test,  name: "Multiple testing",       b: b5, ch: 13_multiple_testing }

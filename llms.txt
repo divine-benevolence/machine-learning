@@ -1,0 +1,30 @@
+---
+layout: null
+permalink: /llms.txt
+---
+# {{ site.title }}
+
+> {{ site.description }}
+
+This site is a concept map of statistical learning built on the structure of *An Introduction to Statistical Learning, with Applications in Python* (ISLP, James, Witten, Hastie, Tibshirani & Taylor, Springer 2023). Chapter numbers match the book. Every concept has a spec card (definition, key formula, tasks, flexibility, interpretability, tuning parameters, assumptions, strengths, pitfalls, related and contrasting concepts, Python entry points, ISLP section, original source), and most have an interactive figure, a step-through algorithm plate or a lab, plus Python code that has been run.
+
+## Machine-readable
+
+- [concepts.json]({{ site.url }}{{ site.baseurl }}/assets/data/concepts.json): all {{ site.data.concepts | size }} concepts, the data-set and loss-function substrate, and {{ site.data.workflows | size }} ordered analysis workflows, with scales explained.
+- [search.json]({{ site.url }}{{ site.baseurl }}/assets/data/search.json): every chapter, section, concept, index term and lab.
+
+## How to choose a method (procedure an agent can follow)
+
+1. Name the response: quantitative (`reg`), binary (`cls`), several classes (`multi`), counts (`count`), censored times (`surv`), none (`uns`), or many hypotheses (`test`).
+2. Name the goal: prediction (`pred`), inference (`infer`) or exploration (`explore`). Inference favours high `interpretability`.
+3. Name the regime: `small` n, `large` n, or `highdim` (p >= n). Drop concepts whose `fails_in` contains it.
+4. Filter concepts.json by `tasks`, `goals`, `regimes`, `data` and `shape`, keep stage 3 (fit) models, and rank by match.
+5. Prefer a matching entry in `workflows`; estimate test error by cross-validation (Chapter 5) inside a pipeline, never on the training data.
+
+## Chapters
+{% for item in site.navigation %}{% if item.url != "" and item.url != "/" %}
+- [{{ item.title }}]({{ site.url }}{{ site.baseurl }}{{ item.url }}.html){% endif %}{% endfor %}
+
+## Concepts (n · name · family · kind · ISLP section)
+{% for t in site.data.concepts %}
+- {{ t.n }} · [{{ t.name }}]({{ site.url }}{{ site.baseurl }}/{{ t.ch }}.html#c-{{ t.id }}) · {{ t.fam }} · {{ t.kind }} · §{{ t.sec }} — {{ t.what }}{% endfor %}

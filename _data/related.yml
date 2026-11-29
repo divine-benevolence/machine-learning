@@ -1,0 +1,15 @@
+# Companion guides by the same author. A chapter lists the ones it relates to in front matter:
+#   related:
+#     - { id: math, why: "One sentence on what the reader will find there." }
+math:             { name: "Math 101",               url: "https://karam-nus.github.io/math/",               site: true,  about: "The mathematics underneath machine learning: linear algebra, probability, calculus" }
+metrics:          { name: "Metrics 101",            url: "https://karam-nus.github.io/metrics/",            site: true,  about: "The metrics used to measure models" }
+evals:            { name: "Evals 101",              url: "https://karam-nus.github.io/evals/",              site: true,  about: "Evaluating models without fooling yourself" }
+code:             { name: "ML Coding 101",          url: "https://karam-nus.github.io/code/",               site: true,  about: "Machine-learning coding" }
+pytorch:          { name: "PyTorch Essentials",     url: "https://karam-nus.github.io/pytorch-essentials/", site: true,  about: "PyTorch 101 — tensors, autograd, training loops" }
+vectorization:    { name: "Vectorization 101",      url: "https://karam-nus.github.io/vectorization/",      site: true,  about: "Vectorization and SIMD — why NumPy is fast" }
+vision:           { name: "Vision",                 url: "https://karam-nus.github.io/vision/",             site: true,  about: "Computer vision with machine learning" }
+models:           { name: "Models",                 url: "https://karam-nus.github.io/models/",             site: true,  about: "Model architectures summarised across generations" }
+langmod:          { name: "Language Modelling",     url: "https://karam-nus.github.io/language-modelling/", site: true,  about: "From tokens to the frontier: how LLMs are built, trained and served" }
+model-opt:        { name: "Model Optimization",     url: "https://karam-nus.github.io/model-optimization/", site: true,  about: "Making trained networks smaller, faster and cheaper" }
+quantization:     { name: "Quantization 101",       url: "https://karam-nus.github.io/quantization/",       site: true,  about: "The companion guide to quantization" }
+training:         { name: "Training 101",           url: "https://github.com/karam-nus/training",           site: false, about: "Training models in practice" }
