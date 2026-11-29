@@ -274,7 +274,7 @@ for name, alpha in [('Cox, no penalty', 0.0), ('lasso Cox, λ = 0.05', 0.05), ('
     print(f"{name:20s} test C-index {cindex(t[test], d[test], X[test].to_numpy() @ beta):.3f}   keeps {kept}")
 ```
 
-On a third of the trials held out, the unpenalized Cox model ranks publication times correctly for 77 % of comparable pairs. The lasso keeps four predictors at λ = 0.05 and only two — budget and the impact of the eventual journal — at λ = 0.15, and its test C-index *rises* to 0.80: on 160 training trials, the other five coefficients were mostly noise. (ISLP finds the same two, together with whether the study had a positive result, among the strongest predictors.)
+On a third of the trials held out, the unpenalized Cox model ranks publication times correctly for 77 % of comparable pairs. The lasso keeps four predictors at λ = 0.05 and only two — budget and the impact of the eventual journal — at λ = 0.15, and its test C-index *rises* to 0.80: on 160 training trials, the other five coefficients were mostly noise. With so few training trials, a different random split would keep a slightly different set — the instability of Chapter 6 applies to survival models too.
 
 ```text
 Cox, no penalty      test C-index 0.768   keeps ['posres', 'multi', 'clinend', 'sampsize', 'budget', 'impact', 'mech_R01']
