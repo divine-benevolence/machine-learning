@@ -74,8 +74,6 @@ best = GridSearchCV(SVC(kernel='linear'), {'C': [0.001, 0.01, 0.1, 1, 10, 100]},
 print("C chosen by 5-fold CV:", best.best_params_['C'])
 ```
 
-As the cost of a violation falls from 100 to 0.01, the margin widens fivefold and the number of support vectors rises from 13 to 72 — most of the data now shape the boundary. Test error barely moves (0.092–0.096): with two overlapping Gaussian clouds, any reasonable linear boundary is close to the Bayes boundary. Cross-validation picks the softest margin; the most stable boundary is the one that listens to the most points.
-
 ```text
 cost C =   0.01:  72 support vectors, margin width  3.25, training error 0.03, test error 0.096
 cost C =    0.1:  34 support vectors, margin width  1.64, training error 0.05, test error 0.094
@@ -84,6 +82,8 @@ cost C =     10:  14 support vectors, margin width  0.64, training error 0.05, t
 cost C =    100:  13 support vectors, margin width  0.58, training error 0.05, test error 0.094
 C chosen by 5-fold CV: 0.01
 ```
+
+As the cost of a violation falls from 100 to 0.01, the margin widens fivefold and the number of support vectors rises from 13 to 72 — most of the data now shape the boundary. Test error barely moves (0.092–0.096): with two overlapping Gaussian clouds, any reasonable linear boundary is close to the Bayes boundary. Cross-validation picks the softest margin; the most stable boundary is the one that listens to the most points.
 
 ## Non-linear boundaries: kernels
 
@@ -128,14 +128,14 @@ over = SVC(kernel='rbf', C=100, gamma=100).fit(X, y)
 print(f"radial, γ = 100, C = 100 (too local): training accuracy {over.score(X, y):.3f}, test accuracy {over.score(Xt, yt):.3f}")
 ```
 
-On two concentric rings, a linear boundary is no better than guessing (test accuracy 0.59, with every point a support vector). A degree-2 polynomial kernel is exactly the right enlargement — circles are quadratic — and gets 99.1 % with 15 support vectors; the radial kernel, tuned by CV, matches it. Push γ to 100 and each support vector influences only its immediate neighbourhood: perfect training accuracy, lower test accuracy.
-
 ```text
 linear             CV accuracy 0.525  test accuracy 0.590  {'C': 1}  200 support vectors
 polynomial, d = 2  CV accuracy 0.985  test accuracy 0.991  {'C': 10}  15 support vectors
 radial             CV accuracy 0.995  test accuracy 0.987  {'C': 1, 'gamma': 1}  53 support vectors
 radial, γ = 100, C = 100 (too local): training accuracy 1.000, test accuracy 0.967
 ```
+
+On two concentric rings, a linear boundary is no better than guessing (test accuracy 0.59, with every point a support vector). A degree-2 polynomial kernel is exactly the right enlargement — circles are quadratic — and gets 99.1 % with 15 support vectors; the radial kernel, tuned by CV, matches it. Push γ to 100 and each support vector influences only its immediate neighbourhood: perfect training accuracy, lower test accuracy.
 
 ## More than two classes
 
@@ -199,12 +199,12 @@ print("boundary direction  SVC:", unit(svc.coef_).round(3), "  logistic:", unit(
 print(f"cosine between them: {unit(svc.coef_) @ unit(lr.coef_):.4f};  predictions agree on {np.mean(svc.predict(X) == lr.predict(X)):.1%} of points")
 ```
 
-Fitted with hinge loss and logistic loss on the same data, the two boundaries point in almost exactly the same direction (cosine 0.9997) and agree on 99 % of training predictions. The differences live in the few points near the boundary — which is where the two losses differ.
-
 ```text
 boundary direction  SVC: [0.889 0.458]   logistic: [0.878 0.479]
 cosine between them: 0.9997;  predictions agree on 99.2% of points
 ```
+
+Fitted with hinge loss and logistic loss on the same data, the two boundaries point in almost exactly the same direction (cosine 0.9997) and agree on 99 % of training predictions. The differences live in the few points near the boundary — which is where the two losses differ.
 
 {% include spec.html id="svr" %}
 

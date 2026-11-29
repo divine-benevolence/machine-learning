@@ -186,14 +186,14 @@ auto = make_smoothing_spline(x, y, w=w)                    # lam chosen by gener
 print("GCV-chosen fit at ages 20, 40, 60, 80:", auto([20, 40, 60, 80]).round(1))
 ```
 
-λ maps smoothly onto effective degrees of freedom: λ = 10 gives a wiggly 30-df curve, λ = 10⁵ almost a quadratic. Generalized cross-validation — a close relative of the LOOCV shortcut — picks λ automatically; its curve peaks in the forties and falls to about 88 at age 80, in line with the polynomial fit but without choosing a degree.
-
 ```text
 lambda =    1e+01: effective df = 30.45
 lambda =    1e+03: effective df = 10.46
 lambda =    1e+05: effective df =  3.81
 GCV-chosen fit at ages 20, 40, 60, 80: [ 66.3 117.7 121.6  88.5]
 ```
+
+λ maps smoothly onto effective degrees of freedom: λ = 10 gives a wiggly 30-df curve, λ = 10⁵ almost a quadratic. Generalized cross-validation — a close relative of the LOOCV shortcut — picks λ automatically; its curve peaks in the forties and falls to about 88 at age 80, in line with the polynomial fit but without choosing a degree.
 
 ## Local regression
 
@@ -246,8 +246,6 @@ print(anova_lm(m1, m2, m3)[['df_resid', 'F', 'Pr(>F)']].round(4).to_string())
 print(f"education effect (vs < HS grad), linear-year GAM: {m2.params.filter(like='education').round(1).to_dict()}")
 ```
 
-Adding a linear year term to the model with age and education is clearly worthwhile (F = 13.5, p = 0.0002); making it a spline adds nothing (p = 0.52). So wages drift up linearly by year, rise and fall with age, and step up sharply with education — about 62 thousand more for an advanced degree than for no high-school diploma, holding age and year fixed.
-
 ```text
    df_resid        F  Pr(>F)
 0    2991.0      NaN     NaN
@@ -255,6 +253,8 @@ Adding a linear year term to the model with age and education is clearly worthwh
 2    2988.0   0.6586  0.5176
 education effect (vs < HS grad), linear-year GAM: {'education[T.2. HS Grad]': 10.9, 'education[T.3. Some College]': 23.3, 'education[T.4. College Grad]': 37.9, 'education[T.5. Advanced Degree]': 62.4}
 ```
+
+Adding a linear year term to the model with age and education is clearly worthwhile (F = 13.5, p = 0.0002); making it a spline adds nothing (p = 0.52). So wages drift up linearly by year, rise and fall with age, and step up sharply with education — about 62 thousand more for an advanced degree than for no high-school diploma, holding age and year fixed.
 
 {% include spec.html id="backfit" %}
 
@@ -296,8 +296,6 @@ for sweep in range(1, 9):
 print(f"f_year rises {f_year[year == 2009].mean() - f_year[year == 2003].mean():.2f} from 2003 to 2009, holding age fixed")
 ```
 
-Backfitting with two loess smoothers converges within four sweeps here: after the first pass f_age barely moves. The year effect — about 7 thousand dollars over six years, holding age fixed — matches the linear year term above, a useful consistency check between two very different fitting methods.
-
 ```text
 sweep 1: max change in f_age = 41.4684   residual MSE = 1587.47
 sweep 2: max change in f_age = 0.2982   residual MSE = 1587.30
@@ -305,6 +303,8 @@ sweep 4: max change in f_age = 0.0000   residual MSE = 1587.30
 sweep 8: max change in f_age = 0.0000   residual MSE = 1587.30
 f_year rises 7.14 from 2003 to 2009, holding age fixed
 ```
+
+Backfitting with two loess smoothers converges within four sweeps here: after the first pass f_age barely moves. The year effect — about 7 thousand dollars over six years, holding age fixed — matches the linear year term above, a useful consistency check between two very different fitting methods.
 
 GAMs extend to classification exactly as linear models do: a logistic GAM puts the smooth terms on the log-odds scale. Their limitation is the one in the name: **additivity**. Interactions are missed unless added by hand as low-dimensional terms $$f_{jk}(X_j, X_k)$$ — the bridge to the fully flexible tree ensembles of Chapter 8, and boosting with depth-1 trees is itself a way to fit a GAM.
 

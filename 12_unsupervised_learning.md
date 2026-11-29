@@ -55,8 +55,6 @@ for pc in range(2):
 print("private colleges, mean PC2 score:", round(float(scores[College.Private == 'Yes', 1].mean()), 2), " public:", round(float(scores[College.Private == 'No', 1].mean()), 2))
 ```
 
-The first component weights the measures of selectivity and spending — top-10 % and top-25 % students, expenditure per student, faculty with doctorates — so a high PC1 score means a selective, well-funded college, and it correlates 0.69 with out-of-state tuition. The second weights **size** — full-time undergraduates, enrolment, acceptances, applications — against tuition: large public universities score high, small private colleges low (mean PC2 of 2.5 for public against −0.95 for private). Two numbers per college summarise most of what the 17 variables say.
-
 ```text
 largest loadings on PC1: ['Top10perc', 'Top25perc', 'Expend', 'PhD', 'Terminal']
 largest loadings on PC2: ['F.Undergrad', 'Enroll', 'Accept', 'Apps', 'P.Undergrad']
@@ -72,6 +70,8 @@ PC1 score correlates with: Outstate +0.69, Grad.Rate +0.59, F.Undergrad +0.36, A
 PC2 score correlates with: Outstate -0.53, Grad.Rate -0.36, F.Undergrad +0.88, Apps +0.70
 private colleges, mean PC2 score: -0.95  public: 2.52
 ```
+
+The first component weights the measures of selectivity and spending — top-10 % and top-25 % students, expenditure per student, faculty with doctorates — so a high PC1 score means a selective, well-funded college, and it correlates 0.69 with out-of-state tuition. The second weights **size** — full-time undergraduates, enrolment, acceptances, applications — against tuition: large public universities score high, small private colleges low (mean PC2 of 2.5 for public against −0.95 for private). Two numbers per college summarise most of what the 17 variables say.
 
 ## How much variance is explained?
 
@@ -98,13 +98,13 @@ for label, data in [('standardized', StandardScaler().fit_transform(X)), ('raw u
 print("variances in raw units (largest three):", X.var().sort_values(ascending=False).round(0).head(3).to_dict())
 ```
 
-Standardized, the first two components explain 58 % of the variance and the elbow comes after the second; five components reach 77 %. In raw units the first two appear to explain 87 % — but only because expenditure, full-time undergraduates and out-of-state tuition have variances in the tens of millions, so those three variables are the components. The numbers look better and mean less.
-
 ```text
 standardized PVE of PC1–PC5: [0.32  0.263 0.069 0.059 0.055]   cumulative at 5: 0.767
 raw units    PVE of PC1–PC5: [0.464 0.407 0.067 0.031 0.016]   cumulative at 5: 0.985
 variances in raw units (largest three): {'Expend': 27266866.0, 'F.Undergrad': 23526579.0, 'Outstate': 16184662.0}
 ```
+
+Standardized, the first two components explain 58 % of the variance and the elbow comes after the second; five components reach 77 %. In raw units the first two appear to explain 87 % — but only because expenditure, full-time undergraduates and out-of-state tuition have variances in the tens of millions, so those three variables are the components. The numbers look better and mean less.
 
 **Scaling matters.** In raw units, PC1 is essentially whichever variables have the largest variances — applications and undergraduate numbers, measured in thousands — whatever their meaning. Standardize unless all variables share the same units. Deciding how many components to keep has no objective answer when PCA is used for exploration; if the components feed a supervised method (PCR, Chapter 6), choose their number by cross-validation.
 
@@ -257,8 +257,6 @@ print("K-means (K = 4) vs complete-linkage clusters:")
 print(pd.crosstab(km.labels_, hc).to_string())
 ```
 
-The first seven components capture only 39 % of the variance — 6830 genes do not reduce to a few directions — yet the clusters are informative. Complete linkage gives four groups of reasonable size; average linkage puts 54 of 64 lines in one cluster, and single linkage chains 61 together, exactly the behaviour described above. In the complete-linkage clusters, all six leukaemia lines form a cluster of their own and five of the seven colon lines another, while melanoma, renal, ovarian and lung lines mix in the largest cluster. K-means with K = 4 agrees on the leukaemia cluster but splits the large group differently — two reasonable methods, two partially different answers.
-
 ```text
 PVE of the first 7 components: 0.385;  PC1 alone: 0.114
 complete linkage, cut at 4 clusters: sizes [40, 9, 8, 7]
@@ -278,6 +276,8 @@ row_0
 2      0   0  0  7
 3      0   9  0  0
 ```
+
+The first seven components capture only 39 % of the variance — 6830 genes do not reduce to a few directions — yet the clusters are informative. Complete linkage gives four groups of reasonable size; average linkage puts 54 of 64 lines in one cluster, and single linkage chains 61 together, exactly the behaviour described above. In the complete-linkage clusters, all six leukaemia lines form a cluster of their own and five of the seven colon lines another, while melanoma, renal, ovarian and lung lines mix in the largest cluster. K-means with K = 4 agrees on the leukaemia cluster but splits the large group differently — two reasonable methods, two partially different answers.
 
 {% include spec.html id="clustprac" %}
 

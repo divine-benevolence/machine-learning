@@ -101,13 +101,13 @@ for name, m in models.items():
     print(f"{name:26s} {n_par:6d} parameters   test error {1 - pipe.score(Xte, yte):.3f}")
 ```
 
-On 900 training digits of 8 × 8 pixels, multinomial logistic regression already makes only 3.7 % test errors; one hidden layer of 64 units gets 3.4 %, two layers 2.7 %. The gains are real but modest at this scale. On 28 × 28 MNIST with 60 000 training images the gap is larger — ISLP reports about 7 % for multinomial logistic regression against about 2 % for a regularized two-layer network — because the network has the data to learn its features.
-
 ```text
 multinomial logistic          650 parameters   test error 0.037
 1 hidden layer (64)          4810 parameters   test error 0.034
 2 hidden layers (128, 64)   17226 parameters   test error 0.027
 ```
+
+On 900 training digits of 8 × 8 pixels, multinomial logistic regression already makes only 3.7 % test errors; one hidden layer of 64 units gets 3.4 %, two layers 2.7 %. The gains are real but modest at this scale. On 28 × 28 MNIST with 60 000 training images the gap is larger — ISLP reports about 7 % for multinomial logistic regression against about 2 % for a regularized two-layer network — because the network has the data to learn its features.
 
 ## Convolutional neural networks
 
@@ -137,8 +137,6 @@ for name, w in filters.items():
 print("pooled vertical-edge map:\n", maxpool(np.maximum(conv2d(img, filters['vertical edges']), 0)).astype(int))
 ```
 
-The filter responds most strongly at the left edge of the zero, where dark pixels meet the light background; pooling reduces the 6 × 6 map to 3 × 3 while keeping those responses. A CNN learns dozens of such filters per layer instead of being handed them.
-
 ```text
 vertical edges: feature map (6, 6), pooled (3, 3), strongest response 40 at (1, 0)
 horizontal edges: feature map (6, 6), pooled (3, 3), strongest response 21 at (4, 2)
@@ -147,6 +145,8 @@ pooled vertical-edge map:
  [35 29 24]
  [33 28  4]]
 ```
+
+The filter responds most strongly at the left edge of the zero, where dark pixels meet the light background; pooling reduces the 6 × 6 map to 3 × 3 while keeping those responses. A CNN learns dozens of such filters per layer instead of being handed them.
 
 {% include spec.html id="augment" %}
 
@@ -185,17 +185,17 @@ y = np.array([1, 0, 1, 0, 1, 0, 1, 0])                      # 1 = positive revie
 vec = CountVectorizer(binary=True)
 X = vec.fit_transform(docs)
 print(f"{X.shape[0]} documents x {X.shape[1]}-word dictionary; matrix is {100 * (1 - X.nnz / np.prod(X.shape)):.0f}% zeros")
-clf = LogisticRegression(penalty='l1', C=10, solver='liblinear').fit(X, y)
+clf = LogisticRegression(penalty='l1', C=10, solver='liblinear', random_state=0).fit(X, y)
 w = dict(zip(vec.get_feature_names_out(), clf.coef_.ravel()))
 print("non-zero lasso weights:", {k: round(float(v), 2) for k, v in sorted(w.items(), key=lambda kv: kv[1]) if v != 0})
 ```
 
-Eighteen distinct words already make a matrix that is three-quarters zeros; a real 10 000-word dictionary on movie reviews is over 99 % zeros, which is why sparse-matrix storage and the lasso suit it. Even on eight toy reviews the lasso keeps only four words, with the signs you would expect — “dull” strongly negative, “beautiful” and “gripping” positive.
-
 ```text
 8 documents x 18-word dictionary; matrix is 75% zeros
-non-zero lasso weights: {'dull': -3.66, 'start': 1.11, 'beautiful': 1.83, 'gripping': 1.84}
+non-zero lasso weights: {'dull': -3.66, 'start': 1.11, 'beautiful': 1.83, 'gripping': 1.83}
 ```
+
+Eighteen distinct words already make a matrix that is three-quarters zeros; a real 10 000-word dictionary on movie reviews is over 99 % zeros, which is why sparse-matrix storage and the lasso suit it. Even on eight toy reviews the lasso keeps only four words, with the signs you would expect — “dull” strongly negative, “beautiful” and “gripping” positive.
 
 ## Recurrent neural networks
 
@@ -231,12 +231,12 @@ naive = r2(y[~train].to_numpy(), X.loc[~train, 'log_volume_lag1'].to_numpy())
 print(f"'tomorrow = today' naive forecast:               test R² = {naive:.3f}")
 ```
 
-A linear model on five lags of volume, returns and volatility, plus the day of the week, explains 46 % of the variance of next-day log volume in the test years — far better than simply repeating today’s value (18 %). The test period was never seen during fitting, and observations stay in time order.
-
 ```text
 AR(5) with returns, volatility and day of week: test R² = 0.460
 'tomorrow = today' naive forecast:               test R² = 0.180
 ```
+
+A linear model on five lags of volume, returns and volatility, plus the day of the week, explains 46 % of the variance of next-day log volume in the test years — far better than simply repeating today’s value (18 %). The test period was never seen during fitting, and observations stay in time order.
 
 ISLP reports that an RNN on the same five lags reaches about the same test R² as this linear model, and adding the day of the week helps both. The lesson generalizes: on short, noisy financial series a linear autoregression is very hard to beat, and the network’s cost is only worth paying when the data are long and rich.
 
@@ -337,8 +337,6 @@ es = MLPClassifier(hidden_layer_sizes=(256, 256), early_stopping=True, validatio
 print(f"early stopping after {es.n_iter_} epochs: test error {1 - es.score(Xte, yte):.3f}")
 ```
 
-With only 300 training images and 133 000 weights, the network fits the training set perfectly at every penalty up to λ = 1, and test error sits around 6 %. Strong weight decay (λ = 10) costs training fit and test accuracy alike. Early stopping here is worse (8.9 %) because it sets aside a fifth of the 300 images for validation — on small data, the validation set is a real cost. The best regularizer is a matter for cross-validation, not a fixed rule.
-
 ```text
 weight decay     0: training error 0.000, test error 0.061
 weight decay  0.01: training error 0.000, test error 0.061
@@ -346,6 +344,8 @@ weight decay     1: training error 0.000, test error 0.060
 weight decay    10: training error 0.023, test error 0.082
 early stopping after 37 epochs: test error 0.089
 ```
+
+With only 300 training images and 133 000 weights, the network fits the training set perfectly at every penalty up to λ = 1, and test error sits around 6 %. Strong weight decay (λ = 10) costs training fit and test accuracy alike. Early stopping here is worse (8.9 %) because it sets aside a fifth of the 300 images for validation — on small data, the validation set is a real cost. The best regularizer is a matter for cross-validation, not a fixed rule.
 
 ## Interpolation and double descent
 
@@ -373,8 +373,6 @@ for p in [2, 5, 10, 15, 18, 20, 22, 25, 30, 40, 60]:
     print(f"{p:3d}   {test_mse(p):11.3f}   {test_mse(p, 0.05):13.3f}")
 ```
 
-Up to p = 10 the minimum-norm fit traces the classical U; then the error climbs to 12.5 at p = n = 20 — sixteen times the best value — and falls again to 0.75 at p = 60, slightly *below* the best under-parameterized fit (0.74 at p = 5). Ridge with a small fixed λ never spikes and is better than or close to the minimum-norm fit at every p.
-
 ```text
   p    min-norm LS   ridge λ = 0.05
   2         0.802           0.798
@@ -389,6 +387,8 @@ Up to p = 10 the minimum-norm fit traces the classical U; then the error climbs 
  40         0.755           0.724
  60         0.751           0.763
 ```
+
+Up to p = 10 the minimum-norm fit traces the classical U; then the error climbs to 12.5 at p = n = 20 — sixteen times the best value — and falls again to 0.75 at p = 60, slightly *below* the best under-parameterized fit (0.74 at p = 5). Ridge with a small fixed λ never spikes and is better than or close to the minimum-norm fit at every p.
 
 Double descent does not overturn the bias–variance trade-off; it shows that the number of parameters is a poor measure of flexibility. The minimum-norm interpolant is a heavily regularized fit in disguise — and an explicit ridge penalty removes the spike entirely, usually with lower error throughout. Most of the methods in this book do best with some regularization and do not interpolate.
 
