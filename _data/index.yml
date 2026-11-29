@@ -1,0 +1,310 @@
+# The Index A–Z: terms in the spirit of ISLP's index, each defined in a sentence and linked to the
+# concept card (c: concept id) or page (u: url) that develops it. Rendered by glossary.md; searchable.
+- { t: "Activation function", c: activation, d: "The non-linearity g applied by each hidden unit of a neural network; without it, layers collapse to a linear model." }
+- { t: "Additive model", c: gam, d: "A model in which the response is a sum of separate functions of each predictor; the defining assumption of a GAM." }
+- { t: "Additivity assumption", c: interact, d: "In a linear model, the effect of one predictor does not depend on the values of the others; relaxed by interaction terms." }
+- { t: "Adjusted R²", c: adjr2, d: "R² penalized for the number of predictors, so that adding a useless predictor can lower it." }
+- { t: "Agglomerative clustering", c: hclust, d: "Bottom-up hierarchical clustering: start with singletons and repeatedly fuse the two closest clusters." }
+- { t: "AIC (Akaike information criterion)", c: cp, d: "−2 log-likelihood + 2d; for Gaussian least squares it ranks models exactly as Mallows’ Cp does." }
+- { t: "Alternative hypothesis", c: hyptest, d: "The hypothesis a test is designed to detect, accepted only when the data contradict the null." }
+- { t: "Analysis of variance (ANOVA)", c: ftest, d: "Comparing nested linear models by the F-statistic of the drop in residual sum of squares." }
+- { t: "Area under the curve (AUC)", c: roc, d: "The area under the ROC curve: the probability that a random positive gets a higher score than a random negative." }
+- { t: "Attention", c: attention, d: "A layer in which each position computes a weighted average of all others, with weights from learned query–key similarities." }
+- { t: "Autocorrelation", c: corrErr, d: "Correlation between successive observations or errors in time; makes standard errors too small if ignored." }
+- { t: "Autoregression", c: arts, d: "Predicting the next value of a series from a linear combination of its previous values (lags)." }
+- { t: "Average linkage", c: linkage, d: "Defines the dissimilarity between two clusters as the mean of all pairwise dissimilarities between their members." }
+- { t: "Backfitting", c: backfit, d: "Fitting an additive model by repeatedly smoothing each term’s partial residuals until convergence." }
+- { t: "Backpropagation", c: backprop, d: "Computing the gradient of a network’s loss for every weight by the chain rule, in one backward pass." }
+- { t: "Backward stepwise selection", c: backward, d: "Start from the full least-squares model and remove, one at a time, the predictor whose loss hurts least." }
+- { t: "Bag-of-words", c: bow, d: "Representing a document by which words of a fixed dictionary it contains, ignoring order." }
+- { t: "Bagging", c: bagging, d: "Bootstrap aggregation: average the predictions of models fitted to many bootstrap samples." }
+- { t: "Baseline (factor level)", c: dummy, d: "The level of a qualitative predictor without its own dummy variable; other coefficients are differences from it." }
+- { t: "Baseline hazard", c: cox, d: "The unspecified hazard function h₀(t) that covariates multiply in a Cox model." }
+- { t: "Basis function", c: basis, d: "A fixed transformation bₖ(X) of a predictor used as a regressor; polynomials, steps and splines are all bases." }
+- { t: "Bayes classifier", c: bayes, d: "Assigns each observation to its most probable class given the predictors; has the lowest possible error rate." }
+- { t: "Bayes decision boundary", c: bayes, d: "The set of points where the two most probable classes are equally probable." }
+- { t: "Bayes error rate", c: bayes, d: "The error rate of the Bayes classifier; the classification analogue of irreducible error." }
+- { t: "Bayes’ theorem", c: gendisc, d: "Pr(Y = k | X = x) = πₖfₖ(x) / Σₗ πₗfₗ(x): turns class densities and priors into posterior probabilities." }
+- { t: "Bayesian additive regression trees (BART)", c: bart, d: "A sum of small trees fitted by an MCMC sampler that perturbs each tree to fit the others’ partial residual." }
+- { t: "Benjamini–Hochberg procedure", c: fdr, d: "Reject all hypotheses up to the largest sorted p-value with p₍ⱼ₎ ≤ qj/m; controls the false discovery rate at q." }
+- { t: "Best subset selection", c: bestsub, d: "Fit every combination of predictors and choose the best model of each size, then the best size." }
+- { t: "Bias", c: biasvar, d: "The difference between the average prediction of a method over training sets and the true value." }
+- { t: "Bias–variance trade-off", c: biasvar, d: "More flexible methods have lower bias and higher variance; test error is lowest in between." }
+- { t: "BIC (Bayesian information criterion)", c: bic, d: "Training RSS plus log(n)·d·σ̂²; penalizes size more than Cp and picks smaller models." }
+- { t: "Biplot", c: loadings, d: "A plot of principal component scores (points) and loadings (arrows) on the first two components." }
+- { t: "Bonferroni correction", c: fwer, d: "Test each of m hypotheses at level α/m; controls the family-wise error rate under any dependence." }
+- { t: "Boosting", c: boosting, d: "Build a model sequentially from small trees, each fitted to the residuals of the current model and added with shrinkage." }
+- { t: "Bootstrap", c: bootstrap, d: "Resample the observations with replacement to estimate the variability of any statistic." }
+- { t: "Boundary knots", c: natspline, d: "The outermost knots of a spline; a natural spline is linear beyond them." }
+- { t: "Branch (of a tree)", c: regtree, d: "A segment of a decision tree connecting a split to the nodes below it." }
+- { t: "Categorical variable", c: dummy, d: "A qualitative predictor or response whose values are categories, encoded by dummy variables." }
+- { t: "Censoring", c: censor, d: "Observing only that a survival time exceeds the follow-up time, because the study ended or the subject left." }
+- { t: "Centroid", c: kmeans, d: "The vector of feature means of the observations in a cluster." }
+- { t: "Centroid linkage", c: linkage, d: "Dissimilarity between clusters measured between their centroids; can produce inversions." }
+- { t: "Chain rule", c: backprop, d: "Derivative of a composition is the product of derivatives — the engine of backpropagation." }
+- { t: "Classification", c: regcls, d: "Predicting a qualitative response: assigning each observation to a category." }
+- { t: "Classification error rate", c: cverr, d: "The fraction of observations assigned to the wrong class." }
+- { t: "Classification tree", c: clstree, d: "A decision tree predicting the most common class in each leaf, grown with the Gini index or entropy." }
+- { t: "Clustering", c: kmeans, d: "Partitioning observations into groups whose members are similar to each other and different from other groups." }
+- { t: "Coefficient", c: mlr, d: "A parameter βⱼ multiplying a predictor in a linear model: the change in mean response per unit of the predictor, others fixed." }
+- { t: "Collinearity", c: vif, d: "Two or more predictors closely related, making their separate effects hard to estimate." }
+- { t: "Complete linkage", c: linkage, d: "Dissimilarity between clusters defined as the largest pairwise dissimilarity between their members." }
+- { t: "Concordance index (C-index)", c: cindex, d: "The fraction of comparable pairs a survival model orders correctly; 0.5 is chance, 1 perfect." }
+- { t: "Confidence interval", c: se, d: "A range computed from the data that contains the true parameter in a stated fraction of repeated samples." }
+- { t: "Confounding", c: confound, d: "When a predictor’s apparent effect is due to its correlation with another variable that affects the response." }
+- { t: "Confusion matrix", c: confmat, d: "A table of predicted against true classes, showing which errors a classifier makes." }
+- { t: "Convolution layer", c: pool, d: "A layer that slides small learned filters over an image, producing feature maps." }
+- { t: "Convolutional neural network (CNN)", c: cnn, d: "A network of convolution and pooling layers for images and other grid-structured data." }
+- { t: "Coordinate descent", c: softthr, d: "Optimizing one coefficient at a time, cycling until convergence; for the lasso each update is a soft-threshold." }
+- { t: "Correlation", c: r2, d: "A measure of linear association between two variables; in simple regression, R² is its square." }
+- { t: "Correlation-based distance", c: dissim, d: "1 − correlation between two observations’ profiles; groups observations with similar patterns regardless of level." }
+- { t: "Cost-complexity pruning", c: ccprune, d: "Choosing a subtree of a large tree by minimising RSS + α × (number of leaves), with α tuned by CV." }
+- { t: "Count data", c: poisson, d: "A response taking non-negative integer values, modelled by Poisson or negative-binomial regression." }
+- { t: "Covariance matrix", c: lda, d: "The matrix of variances and covariances of the predictors; shared across classes in LDA, separate in QDA." }
+- { t: "Cox proportional hazards model", c: cox, d: "Regression of the hazard on covariates: h(t | x) = h₀(t) exp(xᵀβ), fitted by partial likelihood." }
+- { t: "Cp (Mallows’)", c: cp, d: "(RSS + 2dσ̂²)/n: an estimate of test MSE that corrects training RSS for the number of parameters." }
+- { t: "Cross-entropy", c: mlp, d: "The loss −Σ y log p for classification; minimised by multinomial logistic regression and softmax networks." }
+- { t: "Cross-validation", c: kfold, d: "Estimating test error by repeatedly holding out part of the data, fitting on the rest and scoring the held-out part." }
+- { t: "Cubic spline", c: regspline, d: "A piecewise cubic polynomial with continuous value, first and second derivatives at each knot." }
+- { t: "Curse of dimensionality", c: curse, d: "In many dimensions every point is far from every other, so local methods lose their neighbours." }
+- { t: "Cut-point", c: stepfn, d: "A value at which a predictor is split — the boundary of a step function or a tree split." }
+- { t: "Data augmentation", c: augment, d: "Enlarging an image training set with label-preserving distortions such as crops, flips and shifts." }
+- { t: "Data leakage", c: leakage, d: "Information from held-out data influencing model building, making error estimates optimistic." }
+- { t: "Decision tree", c: regtree, d: "A model that partitions the predictor space by a sequence of yes/no splits and predicts a constant in each region." }
+- { t: "Degrees of freedom", c: dof, d: "The number of free parameters of a fit; for a linear smoother, the trace of its smoother matrix." }
+- { t: "Dendrogram", c: hclust, d: "The tree diagram of hierarchical clustering; fusion heights measure dissimilarity." }
+- { t: "Design matrix", u: "01_introduction.html#notation", d: "The n × p matrix X whose rows are observations and columns predictors." }
+- { t: "Deviance", c: glm, d: "Twice the log-likelihood gap between a fitted GLM and a saturated model; generalizes RSS." }
+- { t: "Dimension reduction", c: dimred, d: "Replacing p predictors by M < p linear combinations before fitting." }
+- { t: "Discriminant function", c: lda, d: "A function δₖ(x) whose largest value over classes gives the predicted class in LDA or QDA." }
+- { t: "Discriminative model", c: gendisc, d: "A classifier that models Pr(Y | X) directly, such as logistic regression." }
+- { t: "Dissimilarity", c: dissim, d: "A measure of how different two observations are, such as Euclidean or correlation-based distance." }
+- { t: "Double descent", c: ddescent, d: "Test error that peaks at the interpolation threshold and falls again as parameters keep increasing." }
+- { t: "Dropout", c: dropout, d: "Randomly zeroing a fraction of hidden units at each training step to regularize a network." }
+- { t: "Dummy variable", c: dummy, d: "A 0/1 indicator coding one level of a qualitative predictor." }
+- { t: "Early stopping", c: earlystop, d: "Halting gradient-based training when validation error stops improving." }
+- { t: "Effective degrees of freedom", c: dof, d: "tr(S_λ) for a linear smoother ŷ = S_λy: a continuous measure of flexibility." }
+- { t: "Elastic net", c: enet, d: "A penalty mixing the lasso’s ℓ₁ and ridge’s ℓ₂ norms." }
+- { t: "Embedding (word)", c: bow, d: "A learned dense vector for each word, placing words used in similar contexts close together." }
+- { t: "Ensemble", c: bagging, d: "A combination of many models — averaged, voted or summed — such as bagging, forests and boosting." }
+- { t: "Entropy (cross-entropy impurity)", c: clstree, d: "−Σₖ p̂ₘₖ log p̂ₘₖ: a node impurity measure for growing classification trees." }
+- { t: "Epoch", c: sgd, d: "One full pass through the training data by stochastic gradient descent." }
+- { t: "Error term", c: fmodel, d: "ε in Y = f(X) + ε: everything about Y that X does not determine." }
+- { t: "Euclidean distance", c: dissim, d: "The straight-line distance √Σ(xⱼ − x′ⱼ)²; the default dissimilarity for KNN and K-means." }
+- { t: "Exponential family", c: glm, d: "The family of distributions (Gaussian, Bernoulli, Poisson, Gamma, …) for which GLMs are defined." }
+- { t: "F-statistic", c: ftest, d: "Ratio of explained to residual variance per degree of freedom; tests whether a group of coefficients is zero." }
+- { t: "False discovery proportion", c: fdr, d: "V/R: the fraction of rejected hypotheses that are true nulls, in one experiment." }
+- { t: "False discovery rate (FDR)", c: fdr, d: "The expected false discovery proportion, E[V / max(R, 1)]." }
+- { t: "False negative", c: errtypes, d: "Failing to reject a false null hypothesis, or missing a true positive case." }
+- { t: "False positive", c: errtypes, d: "Rejecting a true null hypothesis, or flagging a negative case as positive." }
+- { t: "False positive rate", c: roc, d: "The fraction of negatives classified as positive: one minus specificity; the x-axis of an ROC curve." }
+- { t: "Family-wise error rate (FWER)", c: fwer, d: "The probability of at least one false rejection among a family of tests." }
+- { t: "Feature map", c: pool, d: "The output of applying one convolution filter across an image." }
+- { t: "Feature space", c: kernel, d: "The space of (possibly transformed) predictors in which a classifier draws its boundary." }
+- { t: "Fitted value", c: ols, d: "The model’s prediction ŷᵢ for a training observation." }
+- { t: "Flexibility", c: flexint, d: "How many different shapes of f a method can fit; traded against interpretability and variance." }
+- { t: "Forward stepwise selection", c: forward, d: "Start from the null model and add, one at a time, the predictor that most reduces RSS." }
+- { t: "Gaussian (normal) distribution", c: lda, d: "The bell-shaped distribution assumed for predictors within each class by LDA and QDA." }
+- { t: "Generalized additive model (GAM)", c: gam, d: "A model in which a link of the mean is a sum of smooth functions of the predictors." }
+- { t: "Generalized linear model (GLM)", c: glm, d: "A model in which a link of the mean is linear in the predictors and the response follows an exponential family." }
+- { t: "Generative model", c: gendisc, d: "A classifier that models the distribution of X within each class and inverts with Bayes’ theorem." }
+- { t: "Gini index", c: clstree, d: "Σₖ p̂ₘₖ(1 − p̂ₘₖ): a measure of node impurity for classification trees." }
+- { t: "Gradient descent", c: sgd, d: "Minimising a function by repeated steps against its gradient." }
+- { t: "Greenwood’s formula", c: km, d: "The standard error of the Kaplan–Meier estimate." }
+- { t: "Hat matrix", c: mlr, d: "H = X(XᵀX)⁻¹Xᵀ, which maps y to the fitted values; its diagonal gives the leverages." }
+- { t: "Hazard function", c: hazard, d: "The instantaneous event rate at time t among subjects still at risk." }
+- { t: "Hazard ratio", c: cox, d: "e^β in a Cox model: the factor by which a one-unit increase in a covariate multiplies the hazard." }
+- { t: "Heteroscedasticity", c: resid, d: "Error variance that changes with the mean or a predictor; seen as a funnel in a residual plot." }
+- { t: "Hidden layer", c: snn, d: "A layer of units between the inputs and outputs of a neural network, computing learned features." }
+- { t: "Hierarchical clustering", c: hclust, d: "Clustering that builds a nested tree of clusters, giving every number of clusters at once." }
+- { t: "Hierarchical principle", c: interact, d: "If an interaction is in a model, its main effects should be too." }
+- { t: "High-dimensional", c: highdim, d: "Data with at least as many predictors as observations (p ≥ n)." }
+- { t: "Hinge loss", c: hinge, d: "max(0, 1 − y f(x)): zero beyond the margin; the loss of the support vector classifier." }
+- { t: "Holm’s method", c: holm, d: "A step-down FWER procedure comparing the j-th smallest p-value with α/(m + 1 − j)." }
+- { t: "Hyperplane", c: hyperplane, d: "A flat affine subspace of dimension p − 1: β₀ + βᵀx = 0." }
+- { t: "Hypothesis test", c: hyptest, d: "A procedure for deciding whether data contradict a null hypothesis, via a test statistic and its p-value." }
+- { t: "Imputation", c: mcomplete, d: "Filling in missing values, for example by mean values or by a low-rank matrix completion." }
+- { t: "Indicator function", c: stepfn, d: "I(condition): 1 if the condition holds, 0 otherwise." }
+- { t: "Inference", c: predinf, d: "Understanding how the response depends on each predictor, with quantified uncertainty." }
+- { t: "Interaction", c: interact, d: "When the effect of one predictor on the response depends on the value of another; modelled by product terms." }
+- { t: "Intercept", c: ols, d: "β₀: the predicted response when every predictor is zero." }
+- { t: "Interpolation", c: ddescent, d: "A fit that passes exactly through every training point." }
+- { t: "Interpretability", c: flexint, d: "How easily a fitted model can be read and explained." }
+- { t: "Inversion (dendrogram)", c: linkage, d: "A fusion at a lower height than an earlier one; possible with centroid linkage." }
+- { t: "Irreducible error", c: fmodel, d: "Var(ε): the part of prediction error that no estimate of f can remove." }
+- { t: "Iteratively reweighted least squares (IRLS)", c: mle, d: "Newton’s method for GLMs: a sequence of weighted least-squares fits." }
+- { t: "K-fold cross-validation", c: kfold, d: "Split the data into k folds, hold out each in turn, and average the k test errors." }
+- { t: "K-means clustering", c: kmeans, d: "Partition into K clusters minimising within-cluster variation, by alternating assignment and centroid steps." }
+- { t: "K-nearest neighbours (KNN)", c: knn, d: "Predict from the K closest training observations: their majority class or average response." }
+- { t: "Kaplan–Meier estimator", c: km, d: "The product-limit estimate of the survival curve from censored data." }
+- { t: "Kernel", c: kernel, d: "A function K(x, x′) computing an inner product in an enlarged feature space." }
+- { t: "Kernel trick", c: kernel, d: "Replacing inner products by a kernel so a linear method works in a high-dimensional feature space implicitly." }
+- { t: "Knot", c: regspline, d: "A point where the pieces of a piecewise polynomial meet." }
+- { t: "Lasso", c: lasso, d: "Least squares plus an ℓ₁ penalty λΣ|βⱼ|; shrinks coefficients and sets some exactly to zero." }
+- { t: "Leaf (terminal node)", c: regtree, d: "A final region of a decision tree, where a prediction is made." }
+- { t: "Learning rate", c: sgd, d: "The step size of gradient descent; in boosting, the shrinkage λ." }
+- { t: "Least squares", c: ols, d: "Choosing coefficients to minimise the residual sum of squares." }
+- { t: "Leave-one-out cross-validation (LOOCV)", c: loocv, d: "Cross-validation with n folds of one observation each." }
+- { t: "Leverage", c: leverage, d: "How unusual an observation’s predictor values are; the diagonal hᵢ of the hat matrix." }
+- { t: "Likelihood function", c: mle, d: "The probability of the observed data as a function of the parameters." }
+- { t: "Linear combination", c: dimred, d: "A weighted sum Σⱼ φⱼXⱼ of the predictors." }
+- { t: "Linear discriminant analysis (LDA)", c: lda, d: "A classifier assuming Gaussian classes with a shared covariance; its boundaries are linear." }
+- { t: "Linear model", c: mlr, d: "A model in which the response is a linear function of the coefficients." }
+- { t: "Linear smoother", c: dof, d: "A fit of the form ŷ = Sy with S independent of y: least squares, splines, kernel smoothers." }
+- { t: "Link function", c: glm, d: "The function η relating the mean response to the linear predictor in a GLM: identity, logit, log." }
+- { t: "Linkage", c: linkage, d: "The rule defining dissimilarity between groups in hierarchical clustering." }
+- { t: "Loadings", c: loadings, d: "The weights φⱼₘ defining a principal component as a combination of the variables." }
+- { t: "Local regression (loess)", c: loess, d: "Fitting a weighted line at each target point using only nearby observations." }
+- { t: "Log-odds (logit)", c: logit, d: "log(p / (1 − p)): the quantity logistic regression models as linear." }
+- { t: "Log-rank test", c: logrank, d: "A test comparing survival between groups using observed and expected deaths at each event time." }
+- { t: "Logistic function", c: logit, d: "e^z / (1 + e^z): maps any real number into (0, 1)." }
+- { t: "Logistic regression", c: logit, d: "A classification model in which the log-odds of the positive class are linear in the predictors." }
+- { t: "Long short-term memory (LSTM)", c: rnn, d: "A recurrent cell with gates that let information persist across long sequences." }
+- { t: "Loss function", u: "map.html", d: "The quantity a method minimises — squared error, log-loss, hinge, partial likelihood; listed in the substrate row of the Map." }
+- { t: "Majority vote", c: bagging, d: "Combining classifiers by predicting the class chosen most often." }
+- { t: "Margin", c: mmc, d: "The distance from a separating hyperplane to the nearest training observation." }
+- { t: "Matrix completion", c: mcomplete, d: "Filling missing entries of a matrix with a low-rank approximation fitted to the observed entries." }
+- { t: "Maximal margin classifier", c: mmc, d: "The separating hyperplane farthest from the training observations." }
+- { t: "Maximum likelihood", c: mle, d: "Estimating parameters by those that make the observed data most probable." }
+- { t: "Max pooling", c: pool, d: "Replacing each block of a feature map by its maximum, shrinking the map." }
+- { t: "Mean squared error (MSE)", c: mse, d: "The average squared difference between predictions and responses." }
+- { t: "Median survival time", c: km, d: "The first time the estimated survival curve falls to 0.5 or below." }
+- { t: "Minibatch", c: sgd, d: "A small random subset of observations used for one gradient step." }
+- { t: "Minimum-norm solution", c: ddescent, d: "Among all interpolating coefficient vectors, the one with the smallest ℓ₂ norm." }
+- { t: "Mixed selection", c: forward, d: "Stepwise selection that both adds and removes predictors." }
+- { t: "Model selection", c: bestsub, d: "Choosing among candidate models by an estimate of test error." }
+- { t: "Multicollinearity", c: vif, d: "Collinearity among three or more predictors, invisible in pairwise correlations; detected by the VIF." }
+- { t: "Multilayer neural network", c: mlp, d: "A network with several hidden layers, each computing features of the previous layer’s features." }
+- { t: "Multinomial logistic regression", c: multinom, d: "Logistic regression for K classes, with probabilities given by the softmax." }
+- { t: "Multiple linear regression", c: mlr, d: "Regression of the response on several predictors at once." }
+- { t: "Multiple testing", c: fwer, d: "Testing many hypotheses at once, where unadjusted tests guarantee false positives." }
+- { t: "Naive Bayes", c: nbayes, d: "A generative classifier assuming the predictors are independent within each class." }
+- { t: "Natural spline", c: natspline, d: "A regression spline constrained to be linear beyond the boundary knots." }
+- { t: "Neural network", c: snn, d: "A model built from layers of units, each a non-linear function of a linear combination of the previous layer." }
+- { t: "Node purity", c: clstree, d: "The extent to which a tree node contains observations of a single class." }
+- { t: "Non-parametric", c: param, d: "Methods that make no explicit assumption about the form of f." }
+- { t: "Null hypothesis", c: hyptest, d: "The default hypothesis of no effect, rejected only if the data are inconsistent with it." }
+- { t: "Null model", c: forward, d: "The model with only an intercept, predicting the mean response for everyone." }
+- { t: "Odds", c: logit, d: "p / (1 − p): the probability of an event divided by the probability of its absence." }
+- { t: "Odds ratio", c: logit, d: "e^β in logistic regression: the factor by which a one-unit increase multiplies the odds." }
+- { t: "One-hot encoding", c: dummy, d: "Coding a factor with K levels as K indicator columns, one per level." }
+- { t: "One-standard-error rule", c: onese, d: "Pick the simplest model whose CV error is within one standard error of the minimum." }
+- { t: "One-versus-all", c: ovo, d: "K binary classifiers, each separating one class from all the rest." }
+- { t: "One-versus-one", c: ovo, d: "A binary classifier for every pair of classes, combined by voting." }
+- { t: "Out-of-bag error", c: oob, d: "Test error estimated by predicting each observation with the bagged models that did not see it." }
+- { t: "Outlier", c: leverage, d: "An observation whose response is far from its predicted value." }
+- { t: "Overdispersion", c: poisson, d: "Count data whose variance exceeds the Poisson variance (the mean)." }
+- { t: "Overfitting", c: mse, d: "Fitting the noise in the training data: low training error, high test error." }
+- { t: "p-value", c: hyptest, d: "The probability under the null hypothesis of a test statistic at least as extreme as observed." }
+- { t: "Parametric", c: param, d: "Methods that assume a functional form for f and estimate a fixed set of parameters." }
+- { t: "Partial least squares (PLS)", c: pls, d: "Dimension reduction choosing directions that relate to the response." }
+- { t: "Partial likelihood", c: cox, d: "The likelihood of the order of event times in a Cox model, free of the baseline hazard." }
+- { t: "Partial residual", c: backfit, d: "The response minus all fitted terms except one; what that term is fitted to in backfitting." }
+- { t: "Penalty", c: ridge, d: "A term added to a loss to discourage complex fits — λΣβ², λΣ|β|, λ∫g″²." }
+- { t: "Permutation test", c: permtest, d: "A test whose null distribution comes from recomputing the statistic on shuffled labels." }
+- { t: "Piecewise polynomial", c: regspline, d: "Separate polynomials fitted in regions defined by knots." }
+- { t: "Poisson regression", c: poisson, d: "A GLM for counts in which the log of the mean is linear in the predictors." }
+- { t: "Polynomial kernel", c: kernel, d: "(1 + ⟨x, x′⟩)ᵈ: an inner product in the space of all products of up to d predictors." }
+- { t: "Polynomial regression", c: poly, d: "Linear regression on powers of a predictor." }
+- { t: "Pooling layer", c: pool, d: "A layer that condenses a feature map, typically by taking maxima over small blocks." }
+- { t: "Population regression line", c: se, d: "The true line β₀ + β₁X that least squares estimates from a sample." }
+- { t: "Posterior probability", c: gendisc, d: "Pr(Y = k | X = x): the class probability after seeing the predictors." }
+- { t: "Power", c: errtypes, d: "The probability of rejecting a false null hypothesis." }
+- { t: "Precision (positive predictive value)", c: confmat, d: "The fraction of positive predictions that are correct." }
+- { t: "Prediction", c: predinf, d: "Estimating the response for new observations, where accuracy matters more than readability." }
+- { t: "Prediction interval", c: predint, d: "An interval for a single new response, wider than the confidence interval for its mean." }
+- { t: "Pretrained network", c: pretrain, d: "A network trained on a large data set whose layers are reused for a new task." }
+- { t: "Principal components", c: pca, d: "Orthogonal directions of maximal variance in the data." }
+- { t: "Principal components regression (PCR)", c: pcr, d: "Regression on the first M principal components of the predictors." }
+- { t: "Prior probability", c: lda, d: "πₖ: the overall probability of class k before seeing the predictors." }
+- { t: "Proportion of variance explained (PVE)", c: pve, d: "The share of the total variance captured by a principal component." }
+- { t: "Proportional hazards", c: cox, d: "The assumption that covariates multiply the hazard by the same factor at every time." }
+- { t: "Pruning", c: ccprune, d: "Cutting back a large tree to a smaller subtree to reduce variance." }
+- { t: "Quadratic discriminant analysis (QDA)", c: qda, d: "A classifier assuming Gaussian classes with separate covariances; boundaries are quadratic." }
+- { t: "Qualitative variable", c: dummy, d: "A variable whose values are categories rather than numbers." }
+- { t: "Quantitative variable", c: regcls, d: "A variable that takes numerical values." }
+- { t: "R²", c: r2, d: "The fraction of the variance of the response explained by the model: 1 − RSS/TSS." }
+- { t: "Radial kernel", c: kernel, d: "exp(−γ‖x − x′‖²): a kernel whose feature space is infinite-dimensional and whose influence is local." }
+- { t: "Random forest", c: rf, d: "Bagged trees in which each split considers only a random subset of the predictors." }
+- { t: "Recall (sensitivity)", c: confmat, d: "The fraction of actual positives that are detected." }
+- { t: "Receiver operating characteristic (ROC) curve", c: roc, d: "True-positive rate against false-positive rate as the classification threshold varies." }
+- { t: "Recurrent neural network (RNN)", c: rnn, d: "A network that processes a sequence step by step with shared weights and a hidden state." }
+- { t: "Recursive binary splitting", c: rbs, d: "Growing a tree top-down by repeatedly making the single best split." }
+- { t: "Reducible error", c: fmodel, d: "The part of prediction error due to f̂ differing from f; it shrinks with a better method." }
+- { t: "Regression", c: regcls, d: "Predicting a quantitative response." }
+- { t: "Regression spline", c: regspline, d: "Least squares on a spline basis with fixed knots." }
+- { t: "Regression tree", c: regtree, d: "A decision tree predicting the mean response in each leaf." }
+- { t: "Regularization", c: ridge, d: "Constraining or penalizing a fit to reduce its variance." }
+- { t: "Regularization path", c: lampath, d: "The coefficients of a penalized model as functions of the penalty λ." }
+- { t: "ReLU (rectified linear unit)", c: activation, d: "The activation g(z) = max(0, z)." }
+- { t: "Resampling methods", u: "05_resampling.html", d: "Repeatedly refitting a model on subsets or resamples of the data: cross-validation and the bootstrap." }
+- { t: "Residual", c: ols, d: "eᵢ = yᵢ − ŷᵢ: the difference between an observed and a fitted response." }
+- { t: "Residual plot", c: resid, d: "Residuals against fitted values; shows non-linearity and non-constant variance." }
+- { t: "Residual standard error (RSE)", c: r2, d: "√(RSS/(n − p − 1)): the typical size of a residual, an estimate of σ." }
+- { t: "Residual sum of squares (RSS)", c: ols, d: "Σ eᵢ²: the quantity least squares minimises." }
+- { t: "Response", c: fmodel, d: "The variable Y to be predicted or explained; also outcome or dependent variable." }
+- { t: "Ridge regression", c: ridge, d: "Least squares plus an ℓ₂ penalty λΣβⱼ²; shrinks all coefficients toward zero." }
+- { t: "Risk set", c: km, d: "The subjects still under observation, and so at risk of the event, just before a given time." }
+- { t: "Scaling (standardizing)", c: standardize, d: "Dividing each predictor by its standard deviation so all are on comparable scales." }
+- { t: "Scheffé’s method", c: tukey, d: "FWER control for all linear contrasts of group means, even ones chosen after seeing the data." }
+- { t: "Schoenfeld residuals", c: phcheck, d: "Per-event residuals of a Cox model whose trend over time diagnoses non-proportional hazards." }
+- { t: "Score (principal component)", c: loadings, d: "The value zᵢₘ of observation i on principal component m." }
+- { t: "Scree plot", c: pve, d: "The proportion of variance explained by each principal component, used to choose how many to keep." }
+- { t: "Semi-supervised learning", c: supuns, d: "Learning from data in which only some observations have a response." }
+- { t: "Sensitivity", c: confmat, d: "The true-positive rate: the fraction of actual positives classified as positive." }
+- { t: "Separating hyperplane", c: hyperplane, d: "A hyperplane with all observations of one class on one side and the other class on the other." }
+- { t: "Shrinkage", c: ridge, d: "Pulling coefficient estimates toward zero to reduce variance." }
+- { t: "Sigmoid", c: activation, d: "The logistic function used as an activation: 1 / (1 + e^−z)." }
+- { t: "Simple linear regression", c: ols, d: "Regression of the response on a single predictor." }
+- { t: "Single linkage", c: linkage, d: "Dissimilarity between clusters defined as the smallest pairwise dissimilarity; prone to chaining." }
+- { t: "Slack variable", c: svc, d: "εᵢ in the support vector classifier: how far observation i violates the margin." }
+- { t: "Smoothing parameter", c: smspline, d: "λ in a penalized fit: larger values give smoother functions." }
+- { t: "Smoothing spline", c: smspline, d: "The function minimising RSS + λ∫g″(t)²dt: a shrunken natural spline with a knot at every point." }
+- { t: "Soft margin", c: svc, d: "A margin that some observations may violate, as in the support vector classifier." }
+- { t: "Soft-thresholding", c: softthr, d: "S(z, λ) = sign(z)(|z| − λ)₊: shrink by λ and set small values to zero." }
+- { t: "Softmax", c: multinom, d: "e^{Zₖ}/Σₗ e^{Zₗ}: turns K scores into K probabilities." }
+- { t: "Sparsity", c: lasso, d: "A model or truth in which most coefficients are exactly zero." }
+- { t: "Specificity", c: confmat, d: "The true-negative rate: the fraction of actual negatives classified as negative." }
+- { t: "Standard error", c: se, d: "The standard deviation of an estimate across repeated samples." }
+- { t: "Statistical learning", u: "02_statistical_learning.html", d: "The set of tools for understanding data: estimating f to predict or to explain, or finding structure without a response." }
+- { t: "Step function", c: stepfn, d: "A piecewise-constant function defined by cut-points." }
+- { t: "Stepwise selection", c: forward, d: "Greedy subset selection that adds or removes one predictor at a time." }
+- { t: "Stochastic gradient descent (SGD)", c: sgd, d: "Gradient descent using the gradient on a random minibatch at each step." }
+- { t: "Stratified cross-validation", c: cverr, d: "Cross-validation whose folds preserve the class proportions." }
+- { t: "Studentized residual", c: leverage, d: "A residual divided by its estimated standard error; beyond ±3 suggests an outlier." }
+- { t: "Subset selection", c: bestsub, d: "Choosing a subset of the predictors to include in the model." }
+- { t: "Supervised learning", c: supuns, d: "Learning from observations that come with a response to predict." }
+- { t: "Support vector", c: mmc, d: "An observation on or inside the margin; the boundary depends only on these." }
+- { t: "Support vector classifier", c: svc, d: "A linear classifier maximising a soft margin with a budget for violations." }
+- { t: "Support vector machine (SVM)", c: svm, d: "A support vector classifier with a non-linear kernel." }
+- { t: "Support vector regression", c: svr, d: "Regression that ignores residuals smaller than ε and penalizes larger ones linearly." }
+- { t: "Survival analysis", c: censor, d: "The analysis of times to an event when some times are censored." }
+- { t: "Survival curve (function)", c: km, d: "S(t) = Pr(T > t): the probability of surviving beyond time t." }
+- { t: "Survival tree", c: survtree, d: "A decision tree for censored data, typically split by the log-rank statistic." }
+- { t: "t-statistic", c: ttest, d: "An estimate divided by its standard error; compared with a t distribution to test H₀: β = 0." }
+- { t: "Test error", c: mse, d: "The error of a model on observations not used to fit it." }
+- { t: "Test statistic", c: hyptest, d: "A quantity computed from the data whose extreme values are evidence against the null hypothesis." }
+- { t: "Threshold (classification)", c: thresh, d: "The probability above which an observation is assigned to the positive class." }
+- { t: "Time-dependent covariate", c: phcheck, d: "A covariate whose value changes during follow-up, entered at its current value at each event time." }
+- { t: "Time series", c: arts, d: "Observations ordered in time, typically correlated with their own past." }
+- { t: "Total sum of squares (TSS)", c: r2, d: "Σ(yᵢ − ȳ)²: the variance of the response before any model." }
+- { t: "Training error", c: mse, d: "The error of a model on the data it was fitted to; optimistic by construction." }
+- { t: "Transfer learning", c: pretrain, d: "Reusing a model trained on one task as the starting point for another." }
+- { t: "Transformer", c: attention, d: "A network built from attention layers; the architecture behind modern language models." }
+- { t: "True positive rate", c: roc, d: "Sensitivity: the y-axis of an ROC curve." }
+- { t: "Truncated power basis", c: regspline, d: "(x − ξ)³₊ terms added to a cubic polynomial to represent a cubic spline." }
+- { t: "Tuning parameter", c: lampath, d: "A parameter set before fitting — λ, K, depth, C — usually chosen by cross-validation." }
+- { t: "Tukey’s method", c: tukey, d: "FWER control for all pairwise comparisons of group means, using the studentized range." }
+- { t: "Type I error", c: errtypes, d: "Rejecting a true null hypothesis." }
+- { t: "Type II error", c: errtypes, d: "Failing to reject a false null hypothesis." }
+- { t: "Unsupervised learning", c: supuns, d: "Finding structure in data without a response: dimension reduction and clustering." }
+- { t: "Validation set approach", c: valset, d: "Estimating test error by fitting on one part of the data and scoring on a held-out part." }
+- { t: "Variable importance", c: varimp, d: "A measure of each predictor’s contribution to an ensemble’s fit or accuracy." }
+- { t: "Variable selection", c: lasso, d: "Choosing which predictors enter a model, by subset selection or the lasso." }
+- { t: "Variance (of a method)", c: biasvar, d: "How much a fitted model would change with a different training set." }
+- { t: "Variance inflation factor (VIF)", c: vif, d: "1/(1 − R²ⱼ): how much collinearity inflates the variance of a coefficient." }
+- { t: "Weight decay", c: earlystop, d: "A ridge penalty on network weights." }
+- { t: "Weight sharing", c: cnn, d: "Using the same weights at many positions (CNNs) or time steps (RNNs)." }
+- { t: "Within-cluster variation", c: kmeans, d: "The total squared distance of observations to their cluster centroids; what K-means minimises." }
+- { t: "Word embedding", c: bow, d: "A dense learned vector representing a word." }
+- { t: "z-statistic", c: logit, d: "An estimate divided by its standard error, compared with a standard normal — as in logistic regression output." }

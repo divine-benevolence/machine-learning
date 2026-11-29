@@ -33,7 +33,7 @@ There are five ways into the same material:
 <div class="card c6"><span class="k">play</span><h4><a href="labs.html">The Bench</a></h4><p>All 21 labs in one place — bias–variance, KNN, leverage, ROC, CV, bootstrap, lasso, splines, trees, SVMs, networks, Kaplan–Meier, PCA, clustering, FDR.</p></div>
 </div>
 
-<aside class="side"><span class="sk">the index</span>The <a href="glossary.html">Index A–Z</a> lists over 250 terms, each defined in a line and linked to the concept card or section that develops it — the book’s index, turned into a glossary.</aside>
+<aside class="side"><span class="sk">the index</span>The <a href="glossary.html">Index A–Z</a> lists over 300 terms, each defined in a line and linked to the concept card or section that develops it — the book’s index, turned into a glossary.</aside>
 
 ## Two centuries on one timeline
 
