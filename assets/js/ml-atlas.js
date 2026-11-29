@@ -131,6 +131,10 @@
       if (q.data && q.data !== 'tabular') { if (t.data.indexOf(q.data) !== -1) { sc += 2.5; why.push('made for ' + ({ image: 'images', text: 'text', seq: 'sequences' })[q.data]); } else if (t.data.indexOf('any') === -1) sc -= 2.5; }
       else if (t.data.indexOf('tabular') !== -1 || t.data.indexOf('any') !== -1) sc += 0.5;
       if (q.shape && q.shape !== 'unknown') { if (t.shape.indexOf(q.shape) !== -1) { sc += 1.4; why.push(({ linear: 'linear effects', smooth: 'smooth curves', complex: 'interactions & complex shapes' })[q.shape]); } else sc -= 1.2; }
+      if (t.tasks.length === 1 && t.tasks[0] === q.resp) { sc += 1; why.unshift('dedicated to ' + ({ reg: 'regression', cls: 'binary outcomes', multi: 'several classes', count: 'counts', surv: 'survival data', uns: 'unlabelled data', test: 'testing' })[q.resp]); }
+      if (q.data && q.data !== 'tabular' && t.data.length === 1 && t.data[0] === q.data) sc += 1;
+      if (q.goal === 'pred' && (!q.data || q.data === 'tabular') && t.family === 'ens') { sc += 0.8; why.push('strong on tabular data'); }
+      if (t.kind === 'model') sc += 0.2;
       var rec = { t: t, score: sc, why: why.join(' · ') || 'fits the task' };
       if (bad) { rec.why = 'fails when ' + ({ highdim: 'p ≥ n', small: 'n is small', large: 'n is huge' })[q.regime]; stretch.push(rec); } else out.push(rec);
     });
@@ -140,8 +144,8 @@
   function matchWorkflows(q, cat) {
     var res = [];
     (cat.workflows || []).forEach(function (w) {
-      var m = w.match || {}, ok = true, n = 0;
-      Object.keys(m).forEach(function (k) { var v = q[k]; if (v == null) { ok = false; return; } if (m[k].indexOf(v) !== -1) n++; else ok = false; });
+      var m = w.match || {}, ok = true, n = 0, WT = { resp: 3, data: 2.5, regime: 1.5, shape: 1, goal: 1 };
+      Object.keys(m).forEach(function (k) { var v = q[k]; if (v == null) { ok = false; return; } if (m[k].indexOf(v) !== -1) n += WT[k] || 1; else ok = false; });
       if (ok && n) res.push({ w: w, n: n });
     });
     res.sort(function (a, b) { return b.n - a.n; });

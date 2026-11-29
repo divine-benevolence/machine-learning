@@ -29,7 +29,7 @@ permalink: /assets/data/search.json
 ,{"kind":"concept","t":{{ t.name | jsonify }},"n":{{ t.sym | jsonify }},"u":{{ "/" | append: t.ch | append: ".html#c-" | append: t.id | jsonify }},"s":{{ t.what | truncate: 110 | jsonify }},"k":{{ t.id | append: " " | append: t.fam | append: " " | append: t.kind | append: " " | append: t.tasks | join: " " | append: " " | append: t.py | join: " " | append: " islp " | append: t.sec | jsonify }}}
 {%- endfor -%}
 {%- for g in site.data.index -%}
-,{"kind":"term","t":{{ g.t | jsonify }},"n":"A–Z","u":{{ "/glossary.html#" | append: g.id | jsonify }},"s":{{ g.d | strip_html | truncate: 110 | jsonify }},"k":{{ g.see | default: "" | jsonify }}}
+,{"kind":"term","t":{{ g.t | jsonify }},"n":"A–Z","u":{{ g.t | slugify | prepend: "/glossary.html#" | jsonify }},"s":{{ g.d | strip_html | truncate: 110 | jsonify }},"k":{{ g.c | default: "" | jsonify }}}
 {%- endfor -%}
 {%- for lab in site.data.labs -%}
 ,{"kind":"lab","t":{{ lab.title | jsonify }},"n":"lab","u":{{ "/" | append: lab.ch | append: ".html#lab-" | append: lab.name | jsonify }},"s":{{ lab.desc | jsonify }},"k":{{ lab.name | append: " lab interactive" | jsonify }}}
