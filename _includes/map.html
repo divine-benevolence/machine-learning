@@ -1,0 +1,29 @@
+{%- comment -%} The Map of Concepts. Columns = families. Tiles link to the spec card; ml-atlas.js adds the detail drawer. {%- endcomment -%}
+<div class="ptable-wrap">
+<div class="ptable" id="ptable" role="list" aria-label="The Map of Concepts">
+{%- for f in site.data.families -%}
+{%- assign items = site.data.concepts | where: "fam", f.id %}
+<div class="pt-col{% if f.gap %} gapl{% endif %}" role="presentation">
+<a class="pt-fam {{ f.b }}" href="{{ f.ch | append: '.html' | relative_url }}" title="{{ f.name }} — Chapter {{ f.ch | split: '_' | first | plus: 0 }}">{{ f.name }}</a>
+{%- for t in items %}
+<a class="el {{ f.b }}" role="listitem" id="{{ t.id }}" href="{{ t.ch | append: '.html#c-' | append: t.id | relative_url }}" data-id="{{ t.id }}" data-ch="{{ t.ch }}" title="{{ t.name }} — {{ t.what | strip_html | escape }}"><span class="el-n">{{ t.n }}</span><span class="el-y">§{{ t.sec | split: "." | slice: 0, 2 | join: "." }}</span><span class="el-s">{{ t.sym }}</span><span class="el-t">{{ t.name }}</span></a>
+{%- endfor %}
+</div>
+{%- endfor %}
+</div>
+</div>
+<div class="pt-legend"><span class="b1">Foundations &amp; assessment</span><span class="b2">Linear &amp; generalized linear</span><span class="b3">Regularize &amp; reduce</span><span class="b4">Flexible models</span><span class="b5">Survival, structure &amp; testing</span></div>
+<div class="pt-sub">
+<div class="pt-sub-h">The substrate · datasets the chapters use</div>
+<div class="pt-row">
+{%- for t in site.data.substrate.datasets %}
+<a class="el" href="{{ t.ch | append: '.html#' | append: t.a | relative_url }}" data-ch="{{ t.ch }}" title="{{ t.name }} — {{ t.what | escape }}"><span class="el-n">{{ t.shape }}</span><span class="el-s">{{ t.sym }}</span><span class="el-t">{{ t.name }}</span></a>
+{%- endfor %}
+</div>
+<div class="pt-sub-h">The substrate · loss functions &amp; scores</div>
+<div class="pt-row">
+{%- for t in site.data.substrate.losses %}
+<a class="el" href="{{ t.ch | append: '.html#' | append: t.a | relative_url }}" data-ch="{{ t.ch }}" title="{{ t.name }} — {{ t.what | escape }}"><span class="el-s">{{ t.sym }}</span><span class="el-t">{{ t.name }}</span></a>
+{%- endfor %}
+</div>
+</div>

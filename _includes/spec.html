@@ -1,0 +1,36 @@
+{%- comment -%} Concept spec card. Usage: {% include spec.html id="lasso" %}  — anchor is #c-<id>. {%- endcomment -%}
+{%- assign t = site.data.concepts | where: "id", include.id | first -%}
+{%- if t -%}
+{%- assign fam = site.data.families | where: "id", t.fam | first -%}
+{%- assign flex_t = "rigid,moderate,flexible,very flexible" | split: "," -%}
+{%- assign interp_t = "black box,partly interpretable,interpretable,highly interpretable" | split: "," -%}
+{%- assign stages = "frame,prepare,explore & reduce,fit,tune,assess,interpret & infer" | split: "," -%}
+<div class="spec" id="c-{{ t.id }}" data-concept="{{ t.id }}">
+<div class="spec-head"><span class="spec-tile {{ fam.b }}"><span>{{ t.n }}</span><b>{{ t.sym }}</b></span><span class="spec-name"><b>{{ t.name }}</b><span>{{ fam.name }} · {{ t.year }}</span></span><span class="spec-kind k-{{ t.kind }}">{{ t.kind }}</span></div>
+<p class="spec-what">{{ t.what }}</p>
+{%- if t.eq %}
+<div class="spec-eq">{{ t.eq }}</div>
+{%- endif %}
+<dl class="spec-grid">
+<div><dt>for</dt><dd>{% for k in t.tasks %}<span class="tag t-{{ k }}">{% case k %}{% when "reg" %}regression{% when "cls" %}classification{% when "multi" %}multi-class{% when "count" %}counts{% when "uns" %}unsupervised{% when "surv" %}survival{% when "test" %}inference{% else %}any task{% endcase %}</span>{% endfor %}</dd></div>
+<div><dt>tuned by</dt><dd>{{ t.tune | default: "nothing to tune" }}</dd></div>
+{%- if t.flex != nil %}
+<div><dt>flexibility</dt><dd><span class="lvl" aria-hidden="true">{% for i in (0..3) %}<i{% if i <= t.flex %} class="on"{% endif %}></i>{% endfor %}</span>{{ flex_t[t.flex] }}</dd></div>
+<div><dt>reads as</dt><dd><span class="lvl interp" aria-hidden="true">{% for i in (0..3) %}<i{% if i <= t.interp %} class="on"{% endif %}></i>{% endfor %}</span>{{ interp_t[t.interp] }}</dd></div>
+{%- endif %}
+{%- if t.assume %}
+<div class="full"><dt>assumes</dt><dd>{{ t.assume }}</dd></div>
+{%- endif %}
+<div><dt>good at</dt><dd>{{ t.good }}</dd></div>
+<div><dt>watch</dt><dd>{{ t.watch }}</dd></div>
+{%- if t.with.size > 0 %}
+<div class="full"><dt>works with</dt><dd>{% for w in t.with %}{% assign o = site.data.concepts | where: "id", w | first %}{% if o %}<a class="chip" href="{{ o.ch | append: '.html#c-' | append: o.id | relative_url }}">{{ o.name }}</a>{% endif %}{% endfor %}</dd></div>
+{%- endif %}
+{%- if t.vs.size > 0 %}
+<div class="full"><dt>contrast</dt><dd>{% for w in t.vs %}{% assign o = site.data.concepts | where: "id", w | first %}{% if o %}<a class="chip vs" href="{{ o.ch | append: '.html#c-' | append: o.id | relative_url }}">{{ o.name }}</a>{% endif %}{% endfor %}</dd></div>
+{%- endif %}
+<div class="full"><dt>python</dt><dd><code class="py">{{ t.py | join: "</code> <code class=\"py\">" }}</code></dd></div>
+</dl>
+<div class="spec-foot"><span>Origin: {% if t.url %}<a href="{{ t.url }}" rel="noopener">{{ t.ref }}</a>{% else %}{{ t.ref }}{% endif %}</span><span>ISLP §{{ t.sec }}</span><span>Workflow stage {{ t.stage }} · {{ stages[t.stage] }}</span><a href="{{ '/map.html#' | append: t.id | relative_url }}">Find it on the Map →</a></div>
+</div>
+{%- endif -%}

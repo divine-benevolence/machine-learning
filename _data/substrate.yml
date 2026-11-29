@@ -1,0 +1,32 @@
+# The substrate: the data sets the chapters are worked on, and the loss functions every method on the
+# Map minimises or reports. Not concepts in themselves — the material the concepts are applied to.
+# Datasets ship with the ISLP Python package (`from ISLP import load_data`); shape is n × p.
+datasets:
+  - { id: wage,      sym: "Wg", name: "Wage",        shape: "3000×11",  ch: 01_introduction, a: "ds-wage",        what: "Income survey of 3000 men in the US Mid-Atlantic region: wage against age, year and education. Chapters 1 and 7." }
+  - { id: smarket,   sym: "Sm", name: "Smarket",     shape: "1250×9",   ch: 01_introduction, a: "ds-smarket",     what: "Daily S&P 500 returns, 2001–2005, with five lags: can yesterday predict today’s direction? Chapter 4." }
+  - { id: nci60,     sym: "Nc", name: "NCI60",       shape: "64×6830",  ch: 01_introduction, a: "ds-nci60",       what: "Gene expression for 64 cancer cell lines — a p ≫ n data set for PCA and clustering. Chapter 12." }
+  - { id: auto,      sym: "Au", name: "Auto",        shape: "392×8",    ch: 01_introduction, a: "ds-auto",        what: "Fuel economy (mpg) of 392 cars against horsepower, weight and origin: the curved relationship behind polynomial fits and cross-validation. Chapters 3, 5, 7." }
+  - { id: boston,    sym: "Bo", name: "Boston",      shape: "506×13",   ch: 01_introduction, a: "ds-boston",      what: "Median house value in 506 census tracts with 12 neighbourhood predictors. Chapters 3 and 8." }
+  - { id: carseats,  sym: "Cs", name: "Carseats",    shape: "400×11",   ch: 01_introduction, a: "ds-carseats",    what: "Child car-seat sales in 400 stores, with price, shelf location and advertising: qualitative predictors and trees. Chapters 3 and 8." }
+  - { id: credit,    sym: "Cr", name: "Credit",      shape: "400×12",   ch: 01_introduction, a: "ds-credit",      what: "Credit-card balance against income, limit, rating, student status and region. Chapters 3 and 6." }
+  - { id: default,   sym: "De", name: "Default",     shape: "10000×4",  ch: 01_introduction, a: "ds-default",     what: "Whether 10 000 card holders defaulted, against balance, income and student status: a 3.3 % event. Chapters 4 and 5." }
+  - { id: hitters,   sym: "Hi", name: "Hitters",     shape: "322×20",   ch: 01_introduction, a: "ds-hitters",     what: "Major-league baseball salaries against 19 career and season statistics: subset selection, ridge, lasso, trees. Chapters 6, 8, 10." }
+  - { id: bikeshare, sym: "Bk", name: "Bikeshare",   shape: "8645×15",  ch: 01_introduction, a: "ds-bikeshare",   what: "Hourly bike rentals in Washington, D.C., 2010–2012: counts for Poisson regression. Chapter 4." }
+  - { id: brain,     sym: "Br", name: "BrainCancer", shape: "88×8",     ch: 01_introduction, a: "ds-braincancer", what: "Survival after brain-cancer treatment for 88 patients, 35 deaths observed: Kaplan–Meier and Cox. Chapter 11." }
+  - { id: khan,      sym: "Kh", name: "Khan",        shape: "83×2308",  ch: 01_introduction, a: "ds-khan",        what: "Gene expression of 83 tissue samples from four types of small round blue cell tumours. Chapters 9 and 13." }
+  - { id: nyse,      sym: "Ny", name: "NYSE",        shape: "6051×5",   ch: 01_introduction, a: "ds-nyse",        what: "Daily NYSE trading volume, return and volatility, 1962–1986: time-series forecasting. Chapter 10." }
+  - { id: fund,      sym: "Fu", name: "Fund",        shape: "50×2000",  ch: 01_introduction, a: "ds-fund",        what: "Monthly excess returns of 2000 fund managers over 50 months: thousands of hypothesis tests. Chapter 13." }
+  - { id: oj,        sym: "Oj", name: "OJ",          shape: "1070×18",  ch: 01_introduction, a: "ds-oj",          what: "Which of two orange-juice brands 1070 customers bought: classification trees and SVMs. Chapters 8 and 9." }
+  - { id: publication, sym: "Pu", name: "Publication", shape: "244×9",  ch: 01_introduction, a: "ds-publication", what: "Time from funding to publication for 244 clinical trials: censored times with many predictors. Chapter 11." }
+losses:
+  - { id: rss,      sym: "Σe²", name: "Squared error (RSS)",       ch: 03_linear_regression,        a: "c-ols",      what: "Σ(yᵢ − ŷᵢ)²: least squares, ridge, lasso, splines, regression trees and boosting all minimise it." }
+  - { id: err01,    sym: "0/1", name: "Misclassification rate",    ch: 02_statistical_learning,     a: "c-bayes",    what: "The fraction of wrong labels; the Bayes classifier minimises it — too coarse to fit with, fine to report." }
+  - { id: logloss,  sym: "−ℓ",  name: "Log-loss (deviance)",       ch: 04_classification,           a: "c-mle",      what: "−2 log-likelihood: logistic and Poisson regression, every GLM, softmax networks (as cross-entropy)." }
+  - { id: gini,     sym: "G",   name: "Gini & entropy",            ch: 08_tree_based_methods,       a: "c-clstree",  what: "Node impurity used to grow classification trees: small when one class dominates a node." }
+  - { id: hingel,   sym: "⌐",   name: "Hinge loss",                ch: 09_support_vector_machines,  a: "c-hinge",    what: "max(0, 1 − y f(x)): zero beyond the margin; the loss behind support vector classifiers." }
+  - { id: epsins,   sym: "|ε|", name: "ε-insensitive loss",        ch: 09_support_vector_machines,  a: "c-svr",      what: "Ignores residuals smaller than ε: support vector regression." }
+  - { id: pl,       sym: "PL",  name: "Partial likelihood",        ch: 11_survival_analysis,        a: "c-cox",      what: "Cox’s likelihood over the ordering of event times, free of the baseline hazard." }
+  - { id: wcss,     sym: "W",   name: "Within-cluster variation",  ch: 12_unsupervised_learning,    a: "c-kmeans",   what: "Total squared distance of points to their cluster means: what K-means minimises." }
+  - { id: l1l2,     sym: "‖β‖", name: "ℓ₁ and ℓ₂ penalties",       ch: 06_model_selection,          a: "c-lasso",    what: "λΣ|βⱼ| (lasso) and λΣβⱼ² (ridge, weight decay): the price of a coefficient." }
+  - { id: smooth,   sym: "∫g″²", name: "Roughness penalty",        ch: 07_beyond_linearity,         a: "c-smspline", what: "λ∫g″(t)²dt: smoothing splines pay for wiggles, not for coefficients." }
+  - { id: fdrl,     sym: "V/R", name: "FWER & FDR",                ch: 13_multiple_testing,         a: "c-fdr",      what: "The error rates of a family of tests: Pr(V ≥ 1) and E[V / R]." }

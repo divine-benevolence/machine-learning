@@ -1,0 +1,26 @@
+---
+layout: null
+permalink: /assets/data/concepts.json
+---
+{%- assign stages = "frame,prepare,explore & reduce,fit,tune,assess,interpret & infer" | split: "," -%}
+{
+  "name": {{ site.title | jsonify }},
+  "edition": {{ site.edition | jsonify }},
+  "site": {{ site.url | append: site.baseurl | jsonify }},
+  "about": "Catalogue of {{ site.data.concepts | size }} statistical-learning concepts following the chapters of ISLP (James, Witten, Hastie, Tibshirani & Taylor, 2023): what each is, its key formula, which tasks it serves, flexibility and interpretability, tuning parameters, assumptions, what it works with and contrasts with, Python entry points and the ISLP section. Every record links to the chapter section that explains it with figures and runnable code.",
+  "scales": {
+    "tasks": {"reg": "quantitative response", "cls": "binary response", "multi": "several classes", "count": "counts", "surv": "censored survival times", "uns": "no response", "test": "hypothesis testing", "any": "any task"},
+    "flexibility": ["rigid", "moderate", "flexible", "very flexible"],
+    "interpretability": ["black box", "partly interpretable", "interpretable", "highly interpretable"],
+    "regimes": {"small": "n in the hundreds", "large": "n much larger than 10^4", "highdim": "p >= n"},
+    "stage": {{ stages | jsonify }}
+  },
+  "families": {{ site.data.families | jsonify }},
+  "concepts": [
+{%- for t in site.data.concepts %}
+    {"n": {{ t.n }}, "id": {{ t.id | jsonify }}, "symbol": {{ t.sym | jsonify }}, "name": {{ t.name | jsonify }}, "family": {{ t.fam | jsonify }}, "kind": {{ t.kind | jsonify }}, "islp_section": {{ t.sec | jsonify }}, "year": {{ t.year | jsonify }}, "what": {{ t.what | jsonify }}, "formula_tex": {{ t.eq | default: "" | jsonify }}, "tasks": {{ t.tasks | jsonify }}, "flexibility": {% if t.flex != nil %}{{ t.flex }}{% else %}null{% endif %}, "interpretability": {% if t.interp != nil %}{{ t.interp }}{% else %}null{% endif %}, "tuned_by": {{ t.tune | default: "" | jsonify }}, "assumes": {{ t.assume | default: "" | jsonify }}, "good_at": {{ t.good | jsonify }}, "watch": {{ t.watch | jsonify }}, "goals": {{ t.goals | jsonify }}, "regimes": {{ t.regimes | jsonify }}, "fails_in": {{ t.bad | default: empty | jsonify }}, "data": {{ t.data | jsonify }}, "shape": {{ t.shape | jsonify }}, "stage": {{ t.stage }}, "stage_name": {{ stages[t.stage] | jsonify }}, "works_with": {{ t.with | jsonify }}, "contrast_with": {{ t.vs | jsonify }}, "python": {{ t.py | jsonify }}, "source": {{ t.ref | jsonify }}, "source_url": {{ t.url | default: "" | jsonify }}, "chapter_url": {{ site.url | append: site.baseurl | append: "/" | append: t.ch | append: ".html#c-" | append: t.id | jsonify }}}{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+  ],
+  "substrate": {{ site.data.substrate | jsonify }},
+  "workflows": {{ site.data.workflows | jsonify }}
+}
