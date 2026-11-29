@@ -12,16 +12,16 @@
 <div class="spec-eq">{{ t.eq }}</div>
 {%- endif %}
 <dl class="spec-grid">
-<div><dt>for</dt><dd>{% for k in t.tasks %}<span class="tag t-{{ k }}">{% case k %}{% when "reg" %}regression{% when "cls" %}classification{% when "multi" %}multi-class{% when "count" %}counts{% when "uns" %}unsupervised{% when "surv" %}survival{% when "test" %}inference{% else %}any task{% endcase %}</span>{% endfor %}</dd></div>
+<div class="l"><dt>for</dt><dd>{% for k in t.tasks %}<span class="tag t-{{ k }}">{% case k %}{% when "reg" %}regression{% when "cls" %}classification{% when "multi" %}multi-class{% when "count" %}counts{% when "uns" %}unsupervised{% when "surv" %}survival{% when "test" %}inference{% else %}any task{% endcase %}</span>{% endfor %}</dd></div>
 <div><dt>tuned by</dt><dd>{{ t.tune | default: "nothing to tune" }}</dd></div>
 {%- if t.flex != nil %}
-<div><dt>flexibility</dt><dd><span class="lvl" aria-hidden="true">{% for i in (0..3) %}<i{% if i <= t.flex %} class="on"{% endif %}></i>{% endfor %}</span>{{ flex_t[t.flex] }}</dd></div>
+<div class="l"><dt>flexibility</dt><dd><span class="lvl" aria-hidden="true">{% for i in (0..3) %}<i{% if i <= t.flex %} class="on"{% endif %}></i>{% endfor %}</span>{{ flex_t[t.flex] }}</dd></div>
 <div><dt>reads as</dt><dd><span class="lvl interp" aria-hidden="true">{% for i in (0..3) %}<i{% if i <= t.interp %} class="on"{% endif %}></i>{% endfor %}</span>{{ interp_t[t.interp] }}</dd></div>
 {%- endif %}
 {%- if t.assume %}
 <div class="full"><dt>assumes</dt><dd>{{ t.assume }}</dd></div>
 {%- endif %}
-<div><dt>good at</dt><dd>{{ t.good }}</dd></div>
+<div class="l"><dt>good at</dt><dd>{{ t.good }}</dd></div>
 <div><dt>watch</dt><dd>{{ t.watch }}</dd></div>
 {%- if t.with.size > 0 %}
 <div class="full"><dt>works with</dt><dd>{% for w in t.with %}{% assign o = site.data.concepts | where: "id", w | first %}{% if o %}<a class="chip" href="{{ o.ch | append: '.html#c-' | append: o.id | relative_url }}">{{ o.name }}</a>{% endif %}{% endfor %}</dd></div>

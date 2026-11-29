@@ -145,7 +145,7 @@
     d.sort(function (u, v) { return u[0] - v[0]; });
     var s = 0; for (var i = 0; i < k; i++) s += d[i][1]; return s / k;
   }
-  function knnError(X, y, T, k) { var e = 0; T.X.forEach(function (x, i) { var p = knnProb(X, y, x, k); var yh = p > 0.5 ? 1 : (p < 0.5 ? 0 : (i % 2)); if (yh !== T.y[i]) e++; }); return e / T.X.length; }
+  function knnError(X, y, T, k) { var e = 0; T.X.forEach(function (x, i) { var p = knnProb(X, y, x, k); if (p === 0.5) p = knnProb(X, y, x, 1); var yh = p > 0.5 ? 1 : 0; if (yh !== T.y[i]) e++; }); return e / T.X.length; } // ties broken by the single nearest neighbour
 
   /** Logistic regression by Newton–Raphson (IRLS). X includes the intercept column. */
   function logisticFit(X, y, iters) {
@@ -689,9 +689,13 @@
   }
   /** Shaded decision regions: fn returns a probability-like value in [0, 1]. */
   function regions(fn, F, xr, yr, nx, ny, c0, c1) {
-    var s = '', dx = (xr[1] - xr[0]) / nx, dy = (yr[1] - yr[0]) / ny, pw = Math.abs(F.X(xr[0] + dx) - F.X(xr[0])) + 0.6, ph = Math.abs(F.Y(yr[0] + dy) - F.Y(yr[0])) + 0.6;
-    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) { var x = [xr[0] + (i + 0.5) * dx, yr[0] + (j + 0.5) * dy], p = fn(x); s += R(F.X(x[0] - dx / 2) - 0.3, F.Y(x[1] + dy / 2) - 0.3, pw, ph, p > 0.5 ? c1 : c0, { op: 0.05 + 0.22 * Math.min(1, Math.abs(p - 0.5) * 2) }); }
-    return s;
+    var s = '', dx = (xr[1] - xr[0]) / nx, dy = (yr[1] - yr[0]) / ny;
+    for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+      var x = [xr[0] + (i + 0.5) * dx, yr[0] + (j + 0.5) * dy], p = fn(x), x0 = F.X(xr[0] + i * dx), x1 = F.X(xr[0] + (i + 1) * dx), y0 = F.Y(yr[0] + (j + 1) * dy), y1 = F.Y(yr[0] + j * dy);
+      // opaque mixes, slightly overlapped: no seams between cells
+      s += '<rect x="' + n1(x0 - 0.3) + '" y="' + n1(y0 - 0.3) + '" width="' + n1(x1 - x0 + 0.6) + '" height="' + n1(y1 - y0 + 0.6) + '" style="fill:color-mix(in oklab, ' + (p > 0.5 ? c1 : c0) + ' ' + (5 + 22 * Math.min(1, Math.abs(p - 0.5) * 2)).toFixed(0) + '%, var(--surface))"/>';
+    }
+    return '<g>' + s + '</g>';
   }
   function svgPoint(svg, e) { var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal; return [(e.clientX - r.left) / r.width * vb.width, (e.clientY - r.top) / r.height * vb.height]; }
   var CL = ['var(--c1)', 'var(--c5)', 'var(--c2)', 'var(--c4)', 'var(--c6)', 'var(--c3)', 'var(--acc)', 'var(--ink-2)'];
@@ -743,12 +747,12 @@
     button(ui.ctl, 'new training sample', function () { st.seed++; resample(); });
     var ro = readouts(ui.view, [['tr', 'training error'], ['te', 'test error'], ['be', 'Bayes error rate'], ['fl', '1/K']]);
     var box = svgBox(ui.view, 560, 300), nt = note(ui.view, ''), tr0, te, curve, be = bayesError(M, 6000, 99), xr = [-3.2, 3.6], yr = [-3, 3.3];
-    function resample() { tr0 = mixSample(M, st.n, st.seed); te = mixSample(M, 1200, 500 + st.seed); curve = [1, 2, 3, 5, 8, 12, 20, 30, 50, 75, 100].map(function (k) { return [k, knnError(tr0.X, tr0.y, tr0, k), knnError(tr0.X, tr0.y, te, k)]; }); draw(); }
+    function resample() { tr0 = mixSample(M, st.n, st.seed); te = mixSample(M, 1200, 500 + st.seed); curve = [1, 3, 5, 9, 15, 25, 45, 75, 99].map(function (k) { return [k, knnError(tr0.X, tr0.y, tr0, k), knnError(tr0.X, tr0.y, te, k)]; }); draw(); }
     var drawSoon = debounce(function () { draw(); }, 30);
     function draw() {
       var A = frame(14, 10, 300, 270, xr, yr, { xt: [], yt: [] }), out = '';
       out += regions(function (x) { return knnProb(tr0.X, tr0.y, x, st.k); }, A, xr, yr, 46, 42, 'var(--c1)', 'var(--c5)');
-      tr0.X.forEach(function (x, i) { out += C(A.X(x[0]), A.Y(x[1]), 2.4, tr0.y[i] ? 'var(--c5)' : 'var(--c1)', { stroke: 'var(--surface)', sw: 0.6 }); });
+      tr0.X.forEach(function (x, i) { if (x[0] < xr[0] || x[0] > xr[1] || x[1] < yr[0] || x[1] > yr[1]) return; out += C(A.X(x[0]), A.Y(x[1]), 2.4, tr0.y[i] ? 'var(--c5)' : 'var(--c1)', { stroke: 'var(--surface)', sw: 0.6 }); });
       out += P(contour0(function (x) { return knnProb(tr0.X, tr0.y, x, st.k) - 0.5 + 1e-9; }, A, xr, yr, 46, 42), 'var(--ink)', { w: 1.6 });
       if (st.bayes) out += P(contour0(function (x) { return mixPost(M, x) - 0.5; }, A, xr, yr, 60, 56), 'var(--acc)', { w: 1.6, dash: '5 4' });
       out += R(14, 10, 300, 270, 'none', { stroke: 'var(--rule-2)' });
@@ -827,7 +831,7 @@
       var gx = linspace(0, 2800, 120);
       if (st.lin) out += P(line(gx, gx.map(function (v) { return lin[0] + lin[1] * v; }), A), 'var(--c4)', { w: 1.6, dash: '5 3' });
       out += P(line(gx, gx.map(function (v) { return sigmoid(b[0] + b[1] * v); }), A), 'var(--acc)', { w: 2.4 });
-      out += legend(46, 244, [['var(--acc)', 'logistic p(X)'], ['var(--c4)', 'least-squares line', 'dash'], ['var(--c5)', 'defaulted', 'dot'], ['var(--c1)', 'did not', 'dot']], 120);
+      out += legend(46, 244, [['var(--acc)', 'logistic p(X)'], ['var(--c4)', 'least-squares line', 'dash'], ['var(--c5)', 'defaulted', 'dot'], ['var(--c1)', 'did not', 'dot']], 128);
       box.draw(out, 'Logistic regression on simulated card balances');
       ro('ll', ll.toFixed(1)); ro('gap', fmt(lmax - ll, 2), lmax - ll < 0.01 ? 'good' : ''); ro('p2', sigmoid(b[0] + b[1] * 2000).toFixed(3)); ro('ev', y.reduce(function (a, c) { return a + c; }, 0) + ' / ' + y.length);
       nt.innerHTML = (iter ? '<b>Newton step ' + iter + '.</b> ' : '') + 'The MLE is β̂₀ = ' + mle[0].toFixed(2) + ', β̂₁ = ' + mle[1].toFixed(5) + ' (data simulated from ISLP’s fitted Default model, −10.65 and 0.0055). Newton’s method (iteratively reweighted least squares) reaches it in about six steps from almost anywhere. The straight line fitted by least squares predicts <b>negative probabilities</b> for small balances — the reason to model the log-odds instead.';
@@ -853,10 +857,10 @@
       var er = function (f) { var e = 0; te.forEach(function (x, i) { if ((f(x) > 0 ? 1 : 0) !== ty[i]) e++; }); return e / te.length; };
       var A = frame(14, 10, 360, 260, xr, yr, { xt: [], yt: [] }), out = '';
       out += regions(function (x) { return sigmoid(bayes(x)); }, A, xr, yr, 40, 30, 'var(--c1)', 'var(--c5)');
-      X.forEach(function (x, i) { out += C(A.X(x[0]), A.Y(x[1]), 2.3, y[i] ? 'var(--c5)' : 'var(--c1)', { stroke: 'var(--surface)', sw: 0.5 }); });
+      X.forEach(function (x, i) { if (x[0] < xr[0] || x[0] > xr[1] || x[1] < yr[0] || x[1] > yr[1]) return; out += C(A.X(x[0]), A.Y(x[1]), 2.3, y[i] ? 'var(--c5)' : 'var(--c1)', { stroke: 'var(--surface)', sw: 0.5 }); });
       out += P(contour0(bayes, A, xr, yr, 60, 50), 'var(--ink-2)', { w: 1.6, dash: '5 4' }) + P(contour0(fit.lda, A, xr, yr, 50, 40), 'var(--c2)', { w: 2 }) + P(contour0(fit.qda, A, xr, yr, 60, 50), 'var(--acc)', { w: 2 });
       out += R(14, 10, 360, 260, 'none', { stroke: 'var(--rule-2)' }) + legend(390, 40, [['var(--ink-2)', 'Bayes', 'dash']]) + legend(390, 60, [['var(--c2)', 'LDA']]) + legend(390, 80, [['var(--acc)', 'QDA']]);
-      out += T(390, 120, 'n = ' + st.n + ' per class', { size: 9.5 }) + T(390, 136, 'LDA: ' + 6 + ' + 3 parameters', { size: 9.5 }) + T(390, 152, 'QDA: ' + 4 + ' + 2×3 parameters', { size: 9.5 });
+      out += T(390, 120, 'n = ' + st.n + ' per class', { size: 9.5 }) + T(390, 136, 'LDA: 4 means + 3 covariance', { size: 9.5 }) + T(390, 152, 'QDA: 4 means + 2 × 3 covariance', { size: 9.5 });
       box.draw(out, 'Discriminant boundaries');
       var be = er(bayes), le = er(fit.lda), qe = er(fit.qda);
       ro('be', be.toFixed(3)); ro('le', le.toFixed(3), le <= qe ? 'good' : ''); ro('qe', qe.toFixed(3), qe < le ? 'good' : '');
@@ -1021,7 +1025,7 @@
     var sm = select(ui.ctl, { label: 'basis', options: [['poly', 'polynomial'], ['step', 'step functions'], ['cubic', 'cubic regression spline'], ['natural', 'natural cubic spline'], ['smooth', 'smoothing spline (penalized)']], value: st.m }, function (v) { st.m = v; var r = RANGE[v]; sk.input.min = r[0]; sk.input.max = r[1]; st.k = Math.min(r[1], Math.max(r[0], st.k)); sk.set(st.k); lbl(); draw(); });
     var sk = slider(ui.ctl, { label: 'flexibility', min: 1, max: 15, value: st.k }, function (v) { st.k = v; draw(); });
     function lbl() { sk.input.parentNode.querySelector('span span').textContent = RANGE[st.m][2]; }
-    var ro = readouts(ui.view, [['df', 'degrees of freedom'], ['tr', 'training MSE'], ['te', 'test MSE'], ['ir', 'irreducible σ²']]);
+    var ro = readouts(ui.view, [['df', 'degrees of freedom'], ['tr', 'training MSE'], ['te', 'expected test MSE'], ['ir', 'irreducible σ²']]);
     var box = svgBox(ui.view, 560, 250), nt = note(ui.view, ''), gx = linspace(0, 1, 160);
     function fitOn(xte) { if (st.m === 'poly') return { pred: polyFitPredict(D.x, D.y, xte, st.k, 0, 1), df: st.k + 1 }; if (st.m === 'smooth') return pSplineFitPredict(D.x, D.y, xte, st.k, 0, 1); return splineFitPredict(D.x, D.y, xte, st.m, st.k, 0, 1); }
     function draw() {
@@ -1032,7 +1036,7 @@
       if (st.m === 'natural') out += L(A.X(0), A.Y(-0.6), A.X(0), A.Y(-0.6) - 7, 'var(--c2)', { w: 1.5 }) + L(A.X(1), A.Y(-0.6), A.X(1), A.Y(-0.6) - 7, 'var(--c2)', { w: 1.5 });
       out += legend(40, 246, [['var(--ink-2)', 'true f', 'dash'], ['var(--acc)', 'fit'], ['var(--ink-3)', 'data (sparse in the tails)', 'dot']], 110);
       box.draw(out, 'Basis-function fits');
-      var trm = mse(D.y, ftr.pred), tem = mse(te.y, fte.pred);
+      var trm = mse(D.y, ftr.pred), tem = 0.32 * 0.32 + mse(te.x.map(D.f), fte.pred); // σ² + average (f − f̂)² over new x: exact expected test MSE for this fit
       ro('df', fmt(g.df, 1)); ro('tr', trm.toFixed(4)); ro('te', tem.toFixed(4), tem < 0.12 ? 'good' : (tem > 0.2 ? 'bad' : '')); ro('ir', (0.32 * 0.32).toFixed(4));
       var msg = { poly: 'A single global polynomial: past degree 4 or 5 it chases noise in the sparse tails, where its swings are largest.', step: 'Piecewise constants between equally spaced cuts (ticks): a local fit that misses the trend inside each bin.', cubic: 'Cubic pieces joined smoothly at the knots (ticks): K + 4 degrees of freedom. Variance is high at the edges where data are sparse.', natural: 'A natural spline is forced to be linear beyond the boundary knots (green ticks), which steadies the tails: K + 2 degrees of freedom for K interior knots.', smooth: 'A penalized spline with 30 knots, shrunk until its effective degrees of freedom equal the target — the knot placement problem disappears into one smoothing parameter.' };
       nt.innerHTML = msg[st.m] + ' Test MSE can never fall below σ² = ' + (0.32 * 0.32).toFixed(4) + '.';
@@ -1122,7 +1126,7 @@
       out += regions(function (x) { return sigmoid(2 * M.f(x)); }, A, xr, yr, 52, 40, 'var(--c1)', 'var(--c5)');
       out += P(contour0(function (x) { return M.f(x) - 1; }, A, xr, yr, 52, 40), 'var(--ink-3)', { w: 1, dash: '4 3' }) + P(contour0(function (x) { return M.f(x) + 1; }, A, xr, yr, 52, 40), 'var(--ink-3)', { w: 1, dash: '4 3' });
       out += P(contour0(M.f, A, xr, yr, 52, 40), 'var(--ink)', { w: 2 });
-      D.X.forEach(function (x, i) { var isv = M.alpha[i] > 1e-6; out += C(A.X(x[0]), A.Y(x[1]), 3, D.y[i] > 0 ? 'var(--c5)' : 'var(--c1)', { stroke: isv ? 'var(--ink)' : 'var(--surface)', sw: isv ? 1.6 : 0.6 }); });
+      D.X.forEach(function (x, i) { if (x[0] < xr[0] || x[0] > xr[1] || x[1] < yr[0] || x[1] > yr[1]) return; var isv = M.alpha[i] > 1e-6; out += C(A.X(x[0]), A.Y(x[1]), 3, D.y[i] > 0 ? 'var(--c5)' : 'var(--c1)', { stroke: isv ? 'var(--ink)' : 'var(--surface)', sw: isv ? 1.6 : 0.6 }); });
       out += R(14, 10, 380, 280, 'none', { stroke: 'var(--rule-2)' });
       out += legend(408, 40, [['var(--ink)', 'f(x) = 0']]) + legend(408, 58, [['var(--ink-3)', 'f(x) = ±1', 'dash']]) + C(412, 74, 3.5, 'var(--surface)', { stroke: 'var(--ink)', sw: 1.6 }) + T(424, 77, 'support vector', { size: 9.5 });
       if (st.k === 'linear') { var w = [0, 0]; M.sv.forEach(function (i) { w[0] += M.alpha[i] * D.y[i] * D.X[i][0]; w[1] += M.alpha[i] * D.y[i] * D.X[i][1]; }); out += T(408, 104, 'margin width 2/‖β‖', { size: 9.5 }) + T(408, 118, '= ' + (2 / Math.hypot(w[0], w[1])).toFixed(2), { size: 9.5, fill: 'var(--ink)' }); }
@@ -1154,7 +1158,7 @@
       var A = frame(14, 10, 340, 236, xr, yr, { xt: [], yt: [] }), out = '';
       out += regions(function (x) { return netForward(net, x, st.act).p; }, A, xr, yr, 46, 32, 'var(--c1)', 'var(--c5)');
       out += P(contour0(function (x) { return netForward(net, x, st.act).p - 0.5; }, A, xr, yr, 46, 32), 'var(--ink)', { w: 1.8 });
-      D.X.forEach(function (x, i) { out += C(A.X(x[0]), A.Y(x[1]), 2.4, D.y[i] ? 'var(--c5)' : 'var(--c1)', { stroke: 'var(--surface)', sw: 0.5 }); });
+      D.X.forEach(function (x, i) { if (x[0] < xr[0] || x[0] > xr[1] || x[1] < yr[0] || x[1] > yr[1]) return; out += C(A.X(x[0]), A.Y(x[1]), 2.4, D.y[i] ? 'var(--c5)' : 'var(--c1)', { stroke: 'var(--surface)', sw: 0.5 }); });
       out += R(14, 10, 340, 236, 'none', { stroke: 'var(--rule-2)' });
       var B = frame(392, 16, 150, 200, [0, Math.max(100, epoch)], [0, 0.8], { xl: 'epoch', yl: 'loss', nx: 3 }), o2 = B.axes();
       if (hist.length) { var xs = [], ys = []; for (var i = 0; i < hist.length; i += Math.max(1, Math.floor(hist.length / 200))) { xs.push(i + 1); ys.push(Math.min(0.8, hist[i])); } o2 += P(line(xs, ys, B), 'var(--acc)', { w: 1.8 }); }
@@ -1229,12 +1233,12 @@
       var r = rng(8), Pts = []; for (var i = 0; i < 70; i++) { var a = randn(r), b = randn(r); Pts.push([1.4 * a, 1.4 * (st.rho * a + Math.sqrt(1 - st.rho * st.rho) * b) * 0.8]); }
       var pc = pca2(Pts), pcAng = (Math.atan2(pc.v1[1], pc.v1[0]) * 180 / Math.PI + 180) % 180;
       if (st.snap) { st.th = Math.round(pcAng); sth.set(st.th); st.snap = false; }
-      var th = st.th * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), A = frame(14, 10, 300, 240, [-4.2, 4.2], [-3.4, 3.4], { xt: [], yt: [] }), out = '';
+      var th = st.th * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), A = frame(14, 10, 300, 240, [-4.2, 4.2], [-3.4, 3.4], { xt: [], yt: [] }), out = '<defs><clipPath id="' + host.id + '-clip"><rect x="14" y="10" width="300" height="240"/></clipPath></defs><g clip-path="url(#' + host.id + '-clip)">';
       out += L(A.X(-4.2), A.Y(0), A.X(4.2), A.Y(0), 'var(--rule)') + L(A.X(0), A.Y(-3.4), A.X(0), A.Y(3.4), 'var(--rule)');
       out += L(A.X(pc.mu[0] - 5 * pc.v1[0]), A.Y(pc.mu[1] - 5 * pc.v1[1]), A.X(pc.mu[0] + 5 * pc.v1[0]), A.Y(pc.mu[1] + 5 * pc.v1[1]), 'var(--c2)', { dash: '2 4', w: 1 });
       var tot = 0, dist = 0;
       Pts.forEach(function (p) { var u = p[0] - pc.mu[0], v = p[1] - pc.mu[1], z = u * c + v * s, q = [pc.mu[0] + z * c, pc.mu[1] + z * s]; dist += (u - z * c) * (u - z * c) + (v - z * s) * (v - z * s); tot += u * u + v * v; out += L(A.X(p[0]), A.Y(p[1]), A.X(q[0]), A.Y(q[1]), 'var(--c5)', { op: 0.45 }) + C(A.X(p[0]), A.Y(p[1]), 2.6, 'var(--ink-3)') + C(A.X(q[0]), A.Y(q[1]), 2, 'var(--acc)'); });
-      out += L(A.X(pc.mu[0] - 5 * c), A.Y(pc.mu[1] - 5 * s), A.X(pc.mu[0] + 5 * c), A.Y(pc.mu[1] + 5 * s), 'var(--acc)', { w: 2.2 }) + R(14, 10, 300, 240, 'none', { stroke: 'var(--rule-2)' });
+      out += L(A.X(pc.mu[0] - 5 * c), A.Y(pc.mu[1] - 5 * s), A.X(pc.mu[0] + 5 * c), A.Y(pc.mu[1] + 5 * s), 'var(--acc)', { w: 2.2 }) + '</g>' + R(14, 10, 300, 240, 'none', { stroke: 'var(--rule-2)' });
       var thg = linspace(0, 180, 91), vv = thg.map(function (t) { return projVar(Pts, pc.mu, t * Math.PI / 180); }), B = frame(356, 18, 185, 200, [0, 180], [0, Math.max.apply(null, vv) * 1.1], { xt: [0, 45, 90, 135, 180], xl: 'θ (degrees)', yl: 'variance of projections' }), o2 = B.axes();
       o2 += P(line(thg, vv, B), 'var(--acc)', { w: 2 }) + L(B.X(pcAng), 18, B.X(pcAng), 218, 'var(--c2)', { dash: '3 3' }) + C(B.X(st.th), B.Y(projVar(Pts, pc.mu, th)), 4, 'var(--ink)');
       out += o2; box.draw(out, 'Projection onto a line');
@@ -1316,7 +1320,7 @@
     var box = svgBox(ui.view, 560, 250), nt = note(ui.view, '');
     function draw() {
       var m = Math.round(Math.pow(10, st.lm)), sim = pvalSim(m, st.pi0, st.mu, st.seed), ps = sim.map(function (s) { return s.p; }), rej = reject(ps, st.meth, st.a), rs = {}; rej.forEach(function (i) { rs[i] = 1; });
-      var ord = sim.map(function (s, i) { return [s.p, i]; }).sort(function (x, y) { return x[0] - y[0]; }), show = st.zoom ? Math.max(10, Math.min(m, Math.ceil(m * 0.15))) : m;
+      var ord = sim.map(function (s, i) { return [s.p, i]; }).sort(function (x, y) { return x[0] - y[0]; }), show = st.zoom ? Math.min(m, Math.max(10, Math.ceil(m * 0.15), rej.length + 8)) : m;
       var ymax = st.zoom ? Math.max(st.a * show / m * 1.6, ord[Math.min(show, m) - 1][0] * 1.05, st.a * 0.2) : 1, A = frame(50, 14, 480, 190, [0, show], [0, ymax], { xl: 'rank j of the sorted p-values', yl: 'p-value p₍ⱼ₎' }), out = A.axes();
       var js = linspace(0, show, 100);
       out += P(line(js, js.map(function (j) { return st.a * j / m; }), A), 'var(--c2)', { w: 1.6 }) + T(A.X(show) - 2, A.Y(Math.min(ymax, st.a * show / m)) - 5, 'BH: qj/m', { anchor: 'end', size: 9, fill: 'var(--c2)' });

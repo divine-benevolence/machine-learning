@@ -482,7 +482,7 @@ code.py { font-size: .72rem; padding: .05em .35em; margin: .05rem .15rem .05rem 
 .spec-what { margin: 0; padding: .7rem .95rem; font-size: .86rem; line-height: 1.5; color: var(--ink); border-bottom: 1px solid var(--rule); }
 .spec-grid, .prose .spec-grid { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
 .spec-grid > div { padding: .5rem .95rem; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: .6rem; align-items: baseline; min-width: 0; }
-.spec-grid > div:nth-child(odd) { border-right: 1px solid var(--rule); }
+.spec-grid > div.l { border-right: 1px solid var(--rule); }
 .spec-grid > div.full { grid-column: 1 / -1; border-right: 0; }
 .spec-grid dt { font-family: var(--f-mono); font-size: .6rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
 .spec-grid dd { margin: 0; line-height: 1.45; }
@@ -622,13 +622,13 @@ details.check > :not(summary) { margin: 0; padding: 0 .95rem .85rem 3rem; font-s
 
 /* ---------------------------------------------------------- the table -- */
 .ptable-wrap { margin: 1.5rem 0 1rem; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: thin; }
-.ptable { display: grid; grid-template-columns: repeat(16, minmax(4.1rem, 1fr)); gap: 4px; min-width: 70rem; align-items: start; }
+.ptable { display: grid; grid-template-columns: repeat(16, minmax(3.85rem, 1fr)); gap: 4px; min-width: 66rem; align-items: start; }
 .pt-col { display: flex; flex-direction: column; gap: 4px; }
 .pt-col.gapl { margin-left: 6px; }
 a.pt-fam { text-decoration: none; }
 a.pt-fam:hover { color: var(--ink); }
 .pt-fam { height: 2.3rem; display: flex; align-items: flex-end; padding: 0 .15rem .2rem; font-family: var(--f-mono); font-size: .55rem; line-height: 1.2; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); border-bottom: 2px solid var(--c); }
-.el { --c: var(--ink-3); position: relative; display: flex; flex-direction: column; justify-content: center; height: 4.1rem; padding: .3rem .35rem .25rem; border-radius: 6px; border: 1px solid color-mix(in oklab, var(--c) 30%, var(--rule)); background: color-mix(in oklab, var(--c) 7%, var(--surface)); cursor: pointer; text-align: left; font-family: var(--f-ui); color: var(--ink); transition: transform .12s var(--ease), border-color .12s, opacity .2s; overflow: hidden; }
+.el { --c: var(--ink-3); text-decoration: none; position: relative; display: flex; flex-direction: column; justify-content: center; height: 4.1rem; padding: .3rem .35rem .25rem; border-radius: 6px; border: 1px solid color-mix(in oklab, var(--c) 30%, var(--rule)); background: color-mix(in oklab, var(--c) 7%, var(--surface)); cursor: pointer; text-align: left; font-family: var(--f-ui); color: var(--ink); transition: transform .12s var(--ease), border-color .12s, opacity .2s; overflow: hidden; }
 .el:hover { border-color: var(--c); transform: translateY(-1px); }
 .el .el-n { position: absolute; top: .2rem; left: .3rem; font-family: var(--f-mono); font-size: .52rem; color: var(--ink-3); }
 .el .el-y { position: absolute; top: .2rem; right: .3rem; font-family: var(--f-mono); font-size: .5rem; color: var(--ink-4); }
@@ -823,8 +823,8 @@ a.pt-fam:hover { color: var(--ink); }
   .search-btn { border: 0; }
   .prose h2 { font-size: 1.38rem; }
   .compare { grid-template-columns: 1fr; }
-  .spec-grid { grid-template-columns: 1fr; }
-  .spec-grid > div:nth-child(odd) { border-right: 0; }
+  .spec-grid, .prose .spec-grid { grid-template-columns: 1fr; }
+  .spec-grid > div.l { border-right: 0; }
   .ch-hot { grid-auto-columns: .58rem; gap: 2px; }
   .ch-hot i.on { height: 1.25rem; }
   .pager { grid-template-columns: 1fr; }
