@@ -187,10 +187,10 @@
     var chips = function (ids, vs) { return ids.map(function (i) { var o = M[i]; return o ? '<a class="chip' + (vs ? ' vs' : '') + '" href="' + link(o) + '">' + h(o.name) + '</a>' : ''; }).join(''); };
     return '<div class="spec"><div class="spec-head"><span class="spec-tile ' + (fam.b || '') + '"><span>' + t.n + '</span><b>' + h(t.symbol) + '</b></span><span class="spec-name"><b>' + h(t.name) + '</b><span>' + h(fam.name || t.family) + ' · ' + h(t.year) + '</span></span><span class="spec-kind k-' + t.kind + '">' + t.kind + '</span></div>' +
       '<p class="spec-what">' + h(t.what) + '</p>' + (t.formula_tex ? '<div class="spec-eq">' + h(t.formula_tex) + '</div>' : '') + '<dl class="spec-grid">' +
-      '<div><dt>for</dt><dd>' + t.tasks.map(function (k) { return '<span class="tag t-' + k + '">' + TASK[k] + '</span>'; }).join('') + '</dd></div><div><dt>tuned by</dt><dd>' + h(t.tuned_by || 'nothing to tune') + '</dd></div>' +
-      (t.flexibility != null ? '<div><dt>flexibility</dt><dd>' + lvl(t.flexibility) + FLEX[t.flexibility] + '</dd></div><div><dt>reads as</dt><dd>' + lvl(t.interpretability, 'interp') + INTERP[t.interpretability] + '</dd></div>' : '') +
+      '<div class="l"><dt>for</dt><dd>' + t.tasks.map(function (k) { return '<span class="tag t-' + k + '">' + TASK[k] + '</span>'; }).join('') + '</dd></div><div><dt>tuned by</dt><dd>' + h(t.tuned_by || 'nothing to tune') + '</dd></div>' +
+      (t.flexibility != null ? '<div class="l"><dt>flexibility</dt><dd>' + lvl(t.flexibility) + FLEX[t.flexibility] + '</dd></div><div><dt>reads as</dt><dd>' + lvl(t.interpretability, 'interp') + INTERP[t.interpretability] + '</dd></div>' : '') +
       (t.assumes ? '<div class="full"><dt>assumes</dt><dd>' + h(t.assumes) + '</dd></div>' : '') +
-      '<div><dt>good at</dt><dd>' + h(t.good_at) + '</dd></div><div><dt>watch</dt><dd>' + h(t.watch) + '</dd></div>' +
+      '<div class="l"><dt>good at</dt><dd>' + h(t.good_at) + '</dd></div><div><dt>watch</dt><dd>' + h(t.watch) + '</dd></div>' +
       (t.works_with.length ? '<div class="full"><dt>works with</dt><dd>' + chips(t.works_with) + '</dd></div>' : '') +
       (t.contrast_with.length ? '<div class="full"><dt>contrast</dt><dd>' + chips(t.contrast_with, true) + '</dd></div>' : '') +
       '<div class="full"><dt>python</dt><dd>' + t.python.map(function (p) { return '<code class="py">' + h(p) + '</code>'; }).join(' ') + '</dd></div></dl>' +
