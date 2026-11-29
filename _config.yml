@@ -1,0 +1,80 @@
+title: "Machine Learning — A Map of Statistical Learning"
+short_title: "Machine Learning"
+description: "The ideas of An Introduction to Statistical Learning (ISLP), redrawn as a map: 134 concepts from least squares to Benjamini–Hochberg, each defined on a spec card, drawn as an interactive figure or step-through algorithm, coded in Python that has been run, and linked to the concepts it works with. Edition of November 2026."
+baseurl: "/machine-learning"
+url: "https://karam-nus.github.io"
+updated: "November 2026"
+edition: "November 2026"
+
+markdown: kramdown
+highlighter: rouge
+
+kramdown:
+  input: GFM
+  hard_wrap: false
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: "highlight"
+    span:
+      line_numbers: false
+    block:
+      line_numbers: false
+
+plugins:
+  - jekyll-relative-links
+  - jekyll-readme-index
+
+readme_index:
+  enabled: true
+  with_frontmatter: true
+
+relative_links:
+  enabled: true
+  collections: false
+
+include:
+  - README.md
+
+exclude:
+  - tools/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+  - .github/
+  - PROMPT.md
+  - node_modules/
+
+# Navigation. Entries with url "" are part headers. `n` is the chapter number — chapter numbers
+# match the chapters of ISLP, so the book and this map can be read side by side.
+navigation:
+  - { title: "Home", url: "/", n: "00" }
+  - { title: "I · Foundations", url: "" }
+  - { title: "Introduction & Notation", url: "/01_introduction", n: "01" }
+  - { title: "Statistical Learning", url: "/02_statistical_learning", n: "02" }
+  - { title: "II · Linear Models", url: "" }
+  - { title: "Linear Regression", url: "/03_linear_regression", n: "03" }
+  - { title: "Classification", url: "/04_classification", n: "04" }
+  - { title: "III · Validation & Selection", url: "" }
+  - { title: "Resampling Methods", url: "/05_resampling", n: "05" }
+  - { title: "Model Selection & Regularization", url: "/06_model_selection", n: "06" }
+  - { title: "IV · Flexible Models", url: "" }
+  - { title: "Moving Beyond Linearity", url: "/07_beyond_linearity", n: "07" }
+  - { title: "Tree-Based Methods", url: "/08_tree_based_methods", n: "08" }
+  - { title: "Support Vector Machines", url: "/09_support_vector_machines", n: "09" }
+  - { title: "Deep Learning", url: "/10_deep_learning", n: "10" }
+  - { title: "V · Special Settings", url: "" }
+  - { title: "Survival Analysis & Censored Data", url: "/11_survival_analysis", n: "11" }
+  - { title: "Unsupervised Learning", url: "/12_unsupervised_learning", n: "12" }
+  - { title: "Multiple Testing", url: "/13_multiple_testing", n: "13" }
+  - { title: "Instruments", url: "" }
+  - { title: "The Map of 134 Concepts", url: "/map", n: "M" }
+  - { title: "Method Finder", url: "/finder", n: "F" }
+  - { title: "Workflow Builder", url: "/workflows", n: "W" }
+  - { title: "The Bench (labs)", url: "/labs", n: "L" }
+  - { title: "Index A–Z", url: "/glossary", n: "I" }
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: "default"

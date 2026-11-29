@@ -1,0 +1,188 @@
+# Canonical analysis workflows: ordered sequences of concepts that answer a common kind of question.
+# `match` drives the Method Finder: a workflow is proposed when every listed key matches the answers.
+# Keys: resp (reg cls multi count surv uns test) · goal (pred infer explore) · regime (small large highdim)
+#       data (tabular image text seq) · shape (linear smooth complex unknown)
+
+- id: explain-linear
+  title: "Explain a quantitative response"
+  when: "regression · inference · n comfortably larger than p"
+  match: { resp: [reg], goal: [infer], regime: [small, large] }
+  steps:
+    - { t: dummy, b: "Encode the predictors", d: "Dummies for factors (K − 1 columns), interactions only where theory suggests them." }
+    - { t: mlr, b: "Fit least squares", d: "One model with all candidate confounders; read coefficients as ‘holding the others fixed’." }
+    - { t: resid, b: "Residuals vs fitted", d: "Curvature → transform or add splines; funnel → log Y or weights." }
+    - { t: leverage, b: "Leverage & outliers", d: "Check the few points the fit depends on; investigate, do not delete." }
+    - { t: vif, b: "Collinearity", d: "VIF > 5–10 explains large SEs; combine or drop redundant predictors." }
+    - { t: ftest, b: "Tests & intervals", d: "F-test for blocks of terms, t-tests and confidence intervals for single coefficients." }
+  expect: "Effect sizes with honest uncertainty, valid if the diagnostics look clean."
+  watch: "Coefficients are associations; causal claims need design, not regression."
+
+- id: sparse-prediction
+  title: "Predict with many candidate predictors"
+  when: "regression or classification · prediction · p in the dozens to thousands"
+  match: { resp: [reg, cls], goal: [pred], shape: [linear, unknown] }
+  steps:
+    - { t: standardize, b: "Standardize", d: "Inside a pipeline, so each CV fold uses its own means and SDs." }
+    - { t: lampath, b: "Fit the path", d: "Lasso, ridge or elastic net over a grid of 100 λ values." }
+    - { t: kfold, b: "10-fold CV for λ", d: "Cross-validate the whole pipeline, never the final step alone." }
+    - { t: onese, b: "One-SE rule", d: "Prefer the sparsest model within one SE of the minimum." }
+    - { t: valset, b: "Final test set", d: "Report error on data untouched by any of the above." }
+  expect: "A sparse or shrunken linear model that usually beats least squares and stepwise selection on new data."
+  watch: "Selected variables vary from sample to sample — report stability, not ‘the’ predictors."
+
+- id: p-greater-n
+  title: "p ≫ n: genomics-style data"
+  when: "thousands of predictors · tens to hundreds of observations"
+  match: { regime: [highdim] }
+  steps:
+    - { t: highdim, b: "Distrust training fit", d: "With p ≥ n, R² = 1 and p-values are meaningless on the training data." }
+    - { t: standardize, b: "Standardize", d: "Within folds." }
+    - { t: enet, b: "Elastic net or lasso", d: "Correlated genes enter together with the elastic net." }
+    - { t: leakage, b: "CV the whole procedure", d: "Any screening of predictors must be repeated inside every fold." }
+    - { t: fdr, b: "Marginal tests with FDR", d: "If you also test genes one at a time, control the false discovery rate." }
+  expect: "A prediction rule with an honest error estimate and a list of candidate predictors for follow-up."
+  watch: "The selected set is one of many nearly equivalent ones."
+
+- id: smooth-effects
+  title: "Smooth non-linear effects you can still explain"
+  when: "regression or classification · curved relationships · interpretation matters"
+  match: { resp: [reg, cls, count], shape: [smooth] }
+  steps:
+    - { t: resid, b: "See the curvature", d: "Residual plots or partial residuals show which predictors bend." }
+    - { t: natspline, b: "Natural splines", d: "4–6 degrees of freedom per curved predictor, linear tails." }
+    - { t: gam, b: "Combine in a GAM", d: "Additive smooth terms; linear terms for the rest; factors as usual." }
+    - { t: dof, b: "Set flexibility in df", d: "Comparable across terms; choose by CV or GCV." }
+    - { t: kfold, b: "Compare with linear", d: "Keep the GAM only if CV error improves." }
+  expect: "One plot per predictor showing its effect, with confidence bands."
+  watch: "Additivity misses interactions — add a few 2-D terms or compare with boosting."
+
+- id: tabular-accuracy
+  title: "Best accuracy on tabular data"
+  when: "regression or classification · prediction · complex interactions"
+  match: { resp: [reg, cls, multi, count], goal: [pred], data: [tabular], shape: [complex, unknown] }
+  steps:
+    - { t: valset, b: "Hold out a test set", d: "Set it aside before any exploration." }
+    - { t: rf, b: "Random forest baseline", d: "Defaults; m ≈ √p (classification) or p/3 (regression)." }
+    - { t: oob, b: "OOB error", d: "Free validation of the forest." }
+    - { t: boosting, b: "Gradient boosting", d: "Small trees (d = 1–6), λ = 0.01–0.1, B by early stopping or CV." }
+    - { t: varimp, b: "Permutation importance", d: "On held-out data, for a ranked view of predictors." }
+  expect: "Usually the lowest test error available on tabular data; boosting typically edges out the forest."
+  watch: "Neither extrapolates beyond the training range; check calibration if you need probabilities."
+
+- id: binary-odds
+  title: "Binary outcome with interpretable odds"
+  when: "classification · inference or prediction · a few to dozens of predictors"
+  match: { resp: [cls], goal: [infer, pred], shape: [linear, unknown] }
+  steps:
+    - { t: logit, b: "Logistic regression", d: "Coefficients are log odds ratios; check for separation." }
+    - { t: confound, b: "Watch for confounding", d: "Compare simple and multiple fits; signs can flip." }
+    - { t: confmat, b: "Confusion matrix", d: "Sensitivity and specificity, not just accuracy." }
+    - { t: roc, b: "ROC & AUC", d: "Threshold-free comparison with LDA, trees or boosting." }
+    - { t: thresh, b: "Choose the threshold", d: "From the costs of the two errors, tuned by CV." }
+  expect: "Calibrated probabilities, odds ratios with CIs, and an operating point matched to costs."
+  watch: "With rare events, accuracy is misleading and the default 0.5 threshold catches few positives."
+
+- id: multi-class
+  title: "Several classes"
+  when: "K > 2 unordered classes"
+  match: { resp: [multi] }
+  steps:
+    - { t: multinom, b: "Multinomial logistic", d: "Softmax over K classes; a baseline with interpretable contrasts." }
+    - { t: lda, b: "LDA", d: "Stable for small n, gives K − 1 discriminant directions to plot." }
+    - { t: qda, b: "QDA or naive Bayes", d: "If class spreads differ (QDA) or p is large (naive Bayes)." }
+    - { t: cverr, b: "Stratified CV", d: "Compare all three by cross-validated error or log-loss." }
+  expect: "A shortlist ranked by CV, plus a confusion matrix showing which classes are confused."
+
+- id: counts
+  title: "Counts and rates"
+  when: "non-negative integer response · events per unit time or exposure"
+  match: { resp: [count] }
+  steps:
+    - { t: dummy, b: "Encode time and category", d: "Hour, month, weekday as factors (or splines)." }
+    - { t: poisson, b: "Poisson regression", d: "Log link; add log(exposure) as an offset for rates." }
+    - { t: glm, b: "Check dispersion", d: "Pearson χ² / df ≫ 1 → quasi-Poisson or negative binomial." }
+    - { t: se, b: "Rate ratios", d: "Report e^β with confidence intervals." }
+  expect: "Non-negative predictions and multiplicative effects (‘20 % more rentals in June’)."
+  watch: "Linear regression on counts predicts negative values and gets the variance wrong."
+
+- id: survival
+  title: "Time to an event, with censoring"
+  when: "survival times · some subjects censored"
+  match: { resp: [surv] }
+  steps:
+    - { t: censor, b: "Define time & status", d: "Y = min(T, C) and δ; check censoring is non-informative." }
+    - { t: km, b: "Kaplan–Meier by group", d: "The first picture: survival curves with confidence bands." }
+    - { t: logrank, b: "Log-rank test", d: "Do the groups differ?" }
+    - { t: cox, b: "Cox model", d: "Adjust for covariates; e^β are hazard ratios." }
+    - { t: phcheck, b: "Check proportional hazards", d: "Parallel log(−log S) curves, flat Schoenfeld residuals." }
+    - { t: cindex, b: "C-index on test data", d: "Validate the model’s risk ranking." }
+  expect: "Survival curves, hazard ratios with CIs, and a validated risk score."
+  watch: "Never drop censored subjects or treat their times as event times."
+
+- id: images
+  title: "Classify images"
+  when: "images · thousands of labelled examples or a pretrained model"
+  match: { data: [image] }
+  steps:
+    - { t: pretrain, b: "Start pretrained", d: "A ResNet or similar from ImageNet; replace the head." }
+    - { t: augment, b: "Augment", d: "Random crops, flips, colour jitter that keep the label." }
+    - { t: cnn, b: "Fine-tune the CNN", d: "Low learning rate for early layers, higher for the head." }
+    - { t: dropout, b: "Regularize", d: "Dropout, weight decay, early stopping on a validation set." }
+    - { t: confmat, b: "Inspect errors", d: "Per-class confusion and the hardest examples." }
+  expect: "High accuracy from a few hundred to a few thousand images per class."
+
+- id: documents
+  title: "Classify documents"
+  when: "text · sentiment, topic or spam"
+  match: { data: [text] }
+  steps:
+    - { t: bow, b: "Bag-of-words", d: "Top 10 000 words as 0/1 features (sparse matrix)." }
+    - { t: lasso, b: "Lasso-logistic baseline", d: "Often within a point or two of a network, and readable." }
+    - { t: rnn, b: "Sequence model", d: "Embeddings + LSTM to use word order." }
+    - { t: attention, b: "Pretrained transformer", d: "Fine-tune if accuracy matters most (beyond ISLP)." }
+  expect: "A strong linear baseline in minutes; gains from order-aware models on longer texts."
+
+- id: forecasting
+  title: "Forecast a time series"
+  when: "sequential data · predict the next values"
+  match: { data: [seq] }
+  steps:
+    - { t: corrErr, b: "Respect time order", d: "Validate on later periods than you train on — never shuffle." }
+    - { t: arts, b: "Autoregressive baseline", d: "Linear model on L lags (plus other series)." }
+    - { t: rnn, b: "RNN / LSTM", d: "Same lags as a sequence; compare R² on the test period." }
+  expect: "On noisy financial data the AR baseline is hard to beat; report out-of-sample R²."
+
+- id: explore
+  title: "Find structure without a response"
+  when: "unsupervised · many variables"
+  match: { resp: [uns] }
+  steps:
+    - { t: standardize, b: "Scale", d: "Unless all variables share units." }
+    - { t: pca, b: "PCA", d: "Look at the first two or three components." }
+    - { t: pve, b: "Scree plot", d: "How many components carry the structure?" }
+    - { t: kmeans, b: "K-means", d: "Several K, many random starts." }
+    - { t: hclust, b: "Hierarchical clustering", d: "Complete or average linkage; correlation distance for profiles." }
+    - { t: clustprac, b: "Check robustness", d: "Do the clusters survive subsampling and other choices?" }
+  expect: "Low-dimensional views and candidate groups to investigate — hypotheses, not conclusions."
+
+- id: many-tests
+  title: "Test thousands of hypotheses"
+  when: "one test per gene, drug, fund manager…"
+  match: { resp: [test] }
+  steps:
+    - { t: hyptest, b: "One p-value per hypothesis", d: "t-tests, or permutation tests if assumptions are doubtful." }
+    - { t: permtest, b: "Permutation null", d: "Shuffle labels to build the null when no formula fits." }
+    - { t: holm, b: "FWER if any error is costly", d: "Holm, never plain Bonferroni." }
+    - { t: fdr, b: "FDR for discovery", d: "Benjamini–Hochberg at q = 0.1 for a list worth following up." }
+  expect: "A list of rejections with a stated error guarantee."
+  watch: "Testing at α = 0.05 each yields ≈ 0.05·m false positives."
+
+- id: uncertainty
+  title: "Small data: quantify uncertainty"
+  when: "n in the tens or hundreds · estimate plus error bar"
+  match: { regime: [small], goal: [infer] }
+  steps:
+    - { t: se, b: "Formula SEs", d: "When the model’s assumptions hold." }
+    - { t: bootstrap, b: "Bootstrap SEs", d: "B = 1000 resamples for medians, ratios, fitted curves." }
+    - { t: loocv, b: "LOOCV", d: "Nearly unbiased test-error estimate when every observation counts." }
+  expect: "Intervals for anything you can compute."
