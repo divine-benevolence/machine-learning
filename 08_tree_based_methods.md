@@ -106,13 +106,13 @@ print(f"lowest CV MSE: {best[1]} leaves, CV MSE {best[2]:.1f}")
 print(f"one-SE rule  : {simple[1]} leaves, CV MSE {simple[2]:.1f}")
 ```
 
-Grown until leaves hold five houses, the tree has 82 leaves. Cross-validation prefers a pruned tree of about 50 leaves, but the one-standard-error rule accepts a 12-leaf tree whose CV error is only slightly higher — a tree small enough to print and discuss.
-
 ```text
 unpruned tree: 82 leaves
 lowest CV MSE: 50 leaves, CV MSE 18.0
 one-SE rule  : 12 leaves, CV MSE 20.6
 ```
+
+Grown until leaves hold five houses, the tree has 82 leaves. Cross-validation prefers a pruned tree of about 50 leaves, but the one-standard-error rule accepts a 12-leaf tree whose CV error is only slightly higher — a tree small enough to print and discuss.
 
 ## Classification trees
 
@@ -145,8 +145,6 @@ root = DecisionTreeClassifier(max_depth=1).fit(X, y)
 print("the root split uses:", X.columns[root.tree_.feature[0]], "at", round(root.tree_.threshold[0], 2))
 ```
 
-The first split is on shelf location — whether the car seat sits on a “Good” shelf — the single most informative fact about sales. Beyond that the depth sequence is noisy: test error does not fall smoothly with depth, and the fully grown tree happens to do best on this split of 400 stores. That instability — a different random split of the data would tell a different story — is the variance problem the ensembles below solve.
-
 ```text
 max depth 1   :   2 leaves, training error 0.300, test error 0.355
 max depth 2   :   4 leaves, training error 0.260, test error 0.310
@@ -156,6 +154,8 @@ max depth 8   :  37 leaves, training error 0.015, test error 0.300
 max depth None:  40 leaves, training error 0.000, test error 0.280
 the root split uses: ShelveLoc_Good at 0.5
 ```
+
+The first split is on shelf location — whether the car seat sits on a “Good” shelf — the single most informative fact about sales. Beyond that the depth sequence is noisy: test error does not fall smoothly with depth, and the fully grown tree happens to do best on this split of 400 stores. That instability — a different random split of the data would tell a different story — is the variance problem the ensembles below solve.
 
 ## Trees versus linear models
 
@@ -247,8 +247,6 @@ order = np.argsort(imp.importances_mean)[::-1][:4]
 print("most important (permutation, test set):", ", ".join(f"{X.columns[i]} {imp.importances_mean[i]:.2f}" for i in order))
 ```
 
-On this split, a single tree is no better than least squares (about 26), while every ensemble cuts the error by roughly 40 %: bagging 16.2, the random forest 16.5, boosting 14.9. With only 12 predictors, two of them dominant, decorrelating with m = 4 buys nothing over bagging here; boosting, tuned slowly with 1000 depth-3 trees, wins. The out-of-bag errors (about 9–10) are lower than the test errors because they estimate error on the training half, and with 253 tracts per half the two halves differ — a reminder that every error estimate has its own sampling variability. Permutation importance names the same two predictors a single tree would: lower-status share (lstat) and rooms per dwelling (rm).
-
 ```text
 least squares            test MSE  26.11
 single tree (pruned)     test MSE  25.73
@@ -257,6 +255,8 @@ random forest (m = 4)    test MSE  16.45   OOB MSE  9.12
 boosting (λ=0.01, d=3)   test MSE  14.91
 most important (permutation, test set): lstat 0.36, rm 0.25, nox 0.02, dis 0.02
 ```
+
+On this split, a single tree is no better than least squares (about 26), while every ensemble cuts the error by roughly 40 %: bagging 16.2, the random forest 16.5, boosting 14.9. With only 12 predictors, two of them dominant, decorrelating with m = 4 buys nothing over bagging here; boosting, tuned slowly with 1000 depth-3 trees, wins. The out-of-bag errors (about 9–10) are lower than the test errors because they estimate error on the training half, and with 253 tracts per half the two halves differ — a reminder that every error estimate has its own sampling variability. Permutation importance names the same two predictors a single tree would: lower-status share (lstat) and rooms per dwelling (rm).
 
 {% include spec.html id="varimp" %}
 
@@ -274,11 +274,11 @@ bart = BART(random_state=0, burnin=100, ndraw=200).fit(Xtr, ytr)
 print(f"BART test MSE {((bart.predict(Xte) - yte) ** 2).mean():.2f}")
 ```
 
-BART, with default priors and a short chain of 200 draws after 100 burn-in iterations, lands between bagging and boosting with no tuning at all.
-
 ```text
 BART test MSE 16.09
 ```
+
+BART, with default priors and a short chain of 200 draws after 100 burn-in iterations, lands between bagging and boosting with no tuning at all.
 
 <div class="callout practice"><span class="ct">Choosing among tree ensembles</span>
 <p>Random forests are the safest default: hard to tune badly, OOB error for free, robust to noise. Boosting usually wins on accuracy once B, λ and depth are tuned — use early stopping. BART is competitive out of the box and gives uncertainty, at a higher computational cost. Any of them beats a single tree on accuracy; a single pruned tree beats all of them at being explained in a meeting.</p>

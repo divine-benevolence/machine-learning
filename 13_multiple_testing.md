@@ -35,11 +35,11 @@ t, p = stats.ttest_1samp(x, 0)
 print(f"manager 1: mean excess return {x.mean():.2f}% per month over {len(x)} months, t = {t:.2f}, p = {p:.4f}")
 ```
 
-On its own, manager 1’s record looks convincing: an average excess return of 3 % a month, p = 0.006. Whether it is convincing depends on how many managers were examined to find it.
-
 ```text
 manager 1: mean excess return 3.00% per month over 50 months, t = 2.86, p = 0.0062
 ```
+
+On its own, manager 1’s record looks convincing: an average excess return of 3 % a month, p = 0.006. Whether it is convincing depends on how many managers were examined to find it.
 
 {% include spec.html id="errtypes" %}
 
@@ -71,12 +71,12 @@ print(f"average false positives among {m} true nulls: {total_false / sims:.2f}  
 print(f"P(at least one false positive): simulated {any_false / sims:.3f}, formula 1 − 0.95^{m} = {1 - 0.95 ** m:.3f}")
 ```
 
-Every one of the 100 hypotheses is true, yet each simulated study rejects five of them on average, and 99.3 % of studies reject at least one — matching the formula for independent tests.
-
 ```text
 average false positives among 100 true nulls: 4.97   (expected 5.0)
 P(at least one false positive): simulated 0.993, formula 1 − 0.95^100 = 0.994
 ```
+
+Every one of the 100 hypotheses is true, yet each simulated study rejects five of them on average, and 99.3 % of studies reject at least one — matching the formula for independent tests.
 
 <div class="lab" data-lab="fdr" id="lab-fdr"><noscript>Interactive multiple-testing lab: sorted p-values against the Bonferroni, Holm and Benjamini–Hochberg thresholds, with false discoveries and power.</noscript></div>
 
@@ -108,14 +108,14 @@ for method in ['bonferroni', 'holm']:
 print(f"unadjusted, at 0.05      -> reject managers {[int(j) + 1 for j in np.flatnonzero(p < 0.05)]}")
 ```
 
-Testing five managers, Bonferroni multiplies each p-value by five and keeps only manager 1 (adjusted p = 0.031). Holm compares manager 1 with 0.05/5, then manager 3 with 0.05/4 = 0.0125 — and 0.0116 passes — so it also rejects manager 3, with the same FWER guarantee.
-
 ```text
 p-values of managers 1–5: [0.0062 0.9183 0.0116 0.6005 0.7558]
 bonferroni adjusted p-values [0.031 1.    0.058 1.    1.   ]  -> reject managers [1]
 holm       adjusted p-values [0.031  1.     0.0464 1.     1.    ]  -> reject managers [1, 3]
 unadjusted, at 0.05      -> reject managers [1, 3]
 ```
+
+Testing five managers, Bonferroni multiplies each p-value by five and keeps only manager 1 (adjusted p = 0.031). Holm compares manager 1 with 0.05/5, then manager 3 with 0.05/4 = 0.0125 — and 0.0116 passes — so it also rejects manager 3, with the same FWER guarantee.
 
 {% include spec.html id="tukey" %}
 
@@ -194,8 +194,6 @@ order = np.sort(p); L = np.max(np.flatnonzero(order <= q * np.arange(1, len(p) +
 print(f"by hand: the largest j with p(j) ≤ {q}·j/m is j = {L}; its p-value {order[L - 1]:.5f}")
 ```
 
-289 of the 2000 managers have p < 0.05, against about 100 expected if none had any skill — so some probably do. FWER control finds none of them: with m = 2000, Bonferroni and Holm need p below 0.000025. Benjamini–Hochberg at q = 0.1 rejects 146: on average, at most about 15 of them are false discoveries. Every manager on that list has p ≤ 0.0072, the cut-off found by hand as the last sorted p-value under the line.
-
 ```text
 2000 managers; 289 have p < 0.05 (we would expect about 100 by chance alone if no manager had skill)
 Bonferroni, FWER 0.05          rejects    0
@@ -203,6 +201,8 @@ Holm, FWER 0.05                rejects    0
 Benjamini–Hochberg, FDR 0.10   rejects  146
 by hand: the largest j with p(j) ≤ 0.1·j/m is j = 146; its p-value 0.00720
 ```
+
+289 of the 2000 managers have p < 0.05, against about 100 expected if none had any skill — so some probably do. FWER control finds none of them: with m = 2000, Bonferroni and Holm need p below 0.000025. Benjamini–Hochberg at q = 0.1 rejects 146: on average, at most about 15 of them are false discoveries. Every manager on that list has p ≤ 0.0072, the cut-off found by hand as the last sorted p-value under the line.
 
 ## A re-sampling approach to p-values and the FDR
 
