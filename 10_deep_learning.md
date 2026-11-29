@@ -101,7 +101,7 @@ for name, m in models.items():
     print(f"{name:26s} {n_par:6d} parameters   test error {1 - pipe.score(Xte, yte):.3f}")
 ```
 
-On 900 training digits of 8 × 8 pixels, multinomial logistic regression already makes only 3.7 % test errors; one hidden layer of 64 units gets 3.4 %, two layers 2.7 %. The gains are real but modest at this scale. On 28 × 28 MNIST with 60 000 training images the gap is larger — ISLP reports about 7.6 % for multinomial logistic against under 2 % for a two-layer network — because the network has the data to learn its features.
+On 900 training digits of 8 × 8 pixels, multinomial logistic regression already makes only 3.7 % test errors; one hidden layer of 64 units gets 3.4 %, two layers 2.7 %. The gains are real but modest at this scale. On 28 × 28 MNIST with 60 000 training images the gap is larger — ISLP reports about 7 % for multinomial logistic regression against about 2 % for a regularized two-layer network — because the network has the data to learn its features.
 
 ```text
 multinomial logistic          650 parameters   test error 0.037
@@ -313,7 +313,7 @@ epoch  50: training MSE 0.1254
 epoch 200: training MSE 0.1002
 ```
 
-The backpropagated gradient matches the finite-difference approximation to six decimal places — the standard way to debug a hand-written gradient. Minibatch SGD then drives the training error from 0.44 to 0.10, close to the noise variance of 0.01 plus what 16 hidden units can represent of the target function.
+The backpropagated gradient matches the finite-difference approximation to six decimal places — the standard way to debug a hand-written gradient. Minibatch SGD then drives the training error from 0.44 to 0.10 — still well above the noise variance of 0.01: at this learning rate, 200 epochs have not finished fitting the surface, and the curve is still falling.
 
 {% include spec.html id="dropout" %}
 
