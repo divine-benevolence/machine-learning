@@ -242,7 +242,7 @@ ISLP reports that an RNN on the same five lags reaches about the same test R² a
 
 {% include spec.html id="attention" %}
 
-Since 2017, sequence modelling has been dominated by **attention**: rather than pass a hidden state from step to step, each position computes a weighted average of every other position, with weights given by learned query–key similarities. Transformers stack attention layers, process all positions in parallel, and — pretrained on vast text corpora — underlie modern language models. They are beyond ISLP’s core coverage; the [Language Modelling](https://karam-nus.github.io/language-modelling/) guide takes the story on.
+Since 2017, sequence modelling has been dominated by **attention**: rather than pass a hidden state from step to step, each position computes a weighted average of every other position, with weights given by learned query–key similarities. Transformers stack attention layers, process all positions in parallel, and — pretrained on vast text corpora — underlie modern language models. They are beyond ISLP’s core coverage; the [Language Modelling](https://divine-benevolence.github.io/language-modelling/) guide takes the story on.
 
 ## When to use deep learning
 
