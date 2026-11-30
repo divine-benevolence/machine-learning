@@ -84,7 +84,7 @@ description: "The ideas of An Introduction to Statistical Learning (ISLP), redra
 
 ```python
 import json, urllib.request
-url = "https://karam-nus.github.io/machine-learning/assets/data/concepts.json"
+url = "https://divine-benevolence.github.io/machine-learning/assets/data/concepts.json"
 cat = json.load(urllib.request.urlopen(url))
 # interpretable regression models that still work when p >= n
 pick = [c for c in cat["concepts"]
