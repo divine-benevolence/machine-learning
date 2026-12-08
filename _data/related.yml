@@ -12,4 +12,4 @@ models:           { name: "Models",                 url: "https://divine-benevol
 langmod:          { name: "Language Modelling",     url: "https://divine-benevolence.github.io/language-modelling/", site: true,  about: "From tokens to the frontier: how LLMs are built, trained and served" }
 model-opt:        { name: "Model Optimization",     url: "https://divine-benevolence.github.io/model-optimization/", site: true,  about: "Making trained networks smaller, faster and cheaper" }
 quantization:     { name: "Quantization 101",       url: "https://divine-benevolence.github.io/quantization/",       site: true,  about: "The companion guide to quantization" }
-training:         { name: "Training 101",           url: "https://github.com/divine-benevolence/training",           site: false, about: "Training models in practice" }
+training:         { name: "Training 101",           url: "https://divine-benevolence.github.io/training/",           site: true,  about: "How networks are trained, from one GPU to thousands: the loop, parallelism, LLM post-training, QAT and QAD" }
