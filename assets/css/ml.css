@@ -159,8 +159,11 @@ hr { border: 0; height: 1px; background: var(--rule); margin: 2.5rem 0; }
 .bh-dim { color: var(--ink-3); }
 .search-btn { border: 1px solid var(--rule); padding: 0 .5rem 0 .6rem; color: var(--ink-3); font-size: .8rem; }
 .search-btn kbd { margin-left: .4rem; }
-.pb-aa { font-family: var(--f-prose); font-size: 1rem; font-weight: 600; letter-spacing: -.02em; }
-.pb-aa::after { content: ""; display: inline-block; width: .45rem; height: .45rem; margin-left: .3rem; border-radius: 50%; background: var(--acc); vertical-align: .12rem; }
+/* the paint-palette appearance button: icon only */
+.palette-ic { overflow: visible; transition: transform .45s ease; transform-origin: 50% 55%; }
+.pi-body { fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linejoin: round; }
+.pi-d1 { fill: var(--acc); } .pi-d2 { fill: var(--c4); } .pi-d3 { fill: var(--c2); } .pi-d4 { fill: var(--c1); }
+.prefs-btn:hover .palette-ic { transform: rotate(-14deg) scale(1.06); }
 
 /* reading progress as 10-fold cross-validation: read folds filled, the current fold held out */
 .qprog { position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; pointer-events: none; }

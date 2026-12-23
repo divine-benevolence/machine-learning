@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% if page.url == "/" %}{{ site.title }}{% else %}{{ page.title }} — {{ site.short_title }}{% endif %}</title>
-  <meta name="description" content="{{ page.description | default: site.description | strip_html | escape }}">
   <meta property="og:title" content="{% if page.url == '/' %}{{ site.title }}{% else %}{{ page.title }} — {{ site.short_title }}{% endif %}">
   <meta property="og:description" content="{{ page.description | default: site.description | strip_html | escape }}">
   <meta name="theme-color" content="#f3ede2">
@@ -35,6 +34,7 @@
     };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async></script>
+  {% include seo.html %}
 </head>
 {%- comment -%} Locate this page in the navigation. {%- endcomment -%}
 {%- assign cur_part = "" -%}{%- assign page_part = "" -%}{%- assign page_n = "" -%}{%- assign page_nav_title = "" -%}{%- assign cur_idx = -1 -%}{%- assign k = 0 -%}{%- assign n_ch = 0 -%}
@@ -77,8 +77,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
         <span class="sb-t">Search</span><kbd>/</kbd>
       </button>
-      <button class="bar-btn prefs-btn" id="prefsOpen" aria-label="Reading preferences: theme, accent, code theme, text size, progress" aria-controls="prefs" aria-expanded="false">
-        <span class="pb-aa" aria-hidden="true">Aa</span>
+      <button class="bar-btn prefs-btn" id="prefsOpen" title="Appearance" aria-label="Appearance: theme, accent, code theme, text size, progress" aria-controls="prefs" aria-expanded="false">
+        <svg class="palette-ic" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path class="pi-body" d="M12 3.2c-5 0-9 3.7-9 8.4 0 4.3 3.4 7.9 7.7 8.2 1.4.1 2.2-.8 2.2-1.8 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7h2.2c2.9 0 5.2-2.2 5.2-5 0-3.9-4-7.4-9-7.4z"/><circle class="pi-d1" cx="7.6" cy="11.3" r="1.45"/><circle class="pi-d2" cx="10.2" cy="7.4" r="1.45"/><circle class="pi-d3" cx="14.6" cy="7.2" r="1.45"/><circle class="pi-d4" cx="17.4" cy="10.6" r="1.45"/></svg>
       </button>
     </div>
     <div class="qprog" id="qprog" aria-hidden="true" title="Reading progress as 10-fold cross-validation: filled folds are read, the outlined fold is the one you are reading"></div>
