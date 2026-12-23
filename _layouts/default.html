@@ -207,6 +207,7 @@
     {%- endif %}
 
     <footer class="colophon">
+      {% include feedback.html %}
       <p><strong>{{ site.title }}</strong> · Edition of {{ site.edition }} · <a href="https://github.com/divine-benevolence/machine-learning" rel="noopener">GitHub</a> · <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a> · <a href="{{ '/assets/data/concepts.json' | relative_url }}">concepts.json</a> · <a href="https://divine-benevolence.github.io/" rel="noopener">More guides at divine-benevolence.github.io ↗</a></p>
       <p class="colo-type">An independent companion to <em>An Introduction to Statistical Learning, with Applications in Python</em> (James, Witten, Hastie, Tibshirani &amp; Taylor, Springer 2023; free at <a href="https://www.statlearning.com/" rel="noopener">statlearning.com</a>). Chapter numbers follow the book; the prose, figures, labs and code here are original. Set in Literata, Schibsted Grotesk &amp; Geist Mono. Code is run before it is printed.</p>
     </footer>
