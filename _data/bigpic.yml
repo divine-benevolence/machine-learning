@@ -1,0 +1,52 @@
+# The Big Picture: one card per stop. h heading, p paragraphs, go links [label, page]. Drawing: assets/js/bigpic.js.
+- h: "Forty days at an ice-cream stall"
+  p: ["Every evening somebody writes down three things: how warm it was, how long the sun shone, and how many ice creams were sold. Forty days make forty rows, and forty dots.", "This page looks at <strong>the same forty dots</strong> in sixteen ways. The days are invented. Everything that is calculated from them is calculated here, in your browser."]
+  go: [["Introduction and notation", 01_introduction]]
+- h: "A line through the middle"
+  p: ["How much more do you sell on a day that is one degree warmer? Put a line through the cloud so that the red gaps are as small as possible, squared and added up. This is <strong>linear regression</strong>.", "The answer is 4.6 ice creams per degree. A typical gap is 16 ice creams."]
+  go: [["Linear regression", 03_linear_regression]]
+- h: "How sure is that?"
+  p: ["Another forty days would have given another line. But we have only these. So we draw forty rows from our own table, some twice, some not at all, and calculate again. That is the <strong>bootstrap</strong>.", "In 95 of 100 such tables the answer lies between 3.9 and 5.3. An honest result always comes with such a range."]
+  go: [["Resampling methods", 05_resampling], ["Linear regression", 03_linear_regression]]
+- h: "Stiff, right, wild"
+  p: ["When it gets really hot, sales drop again. The line cannot say this: it is too stiff. A curve that may bend twelve ways runs after every single dot: too wild.", "The stiff one is wrong in the same way every time, and that is called <strong>bias</strong>. The wild one is wrong in a new way every time, and that is <strong>variance</strong>."]
+  go: [["Statistical learning", 02_statistical_learning]]
+- h: "The only honest question"
+  p: ["The more a curve may bend, the better it fits the days it has seen. The error falls from 15.8 to 7.9. That proves nothing.", "What counts are <strong>new days</strong>. There the error first falls and then rises again, to 19.8. The valley lies at degree 5. This picture is behind almost everything that follows."]
+  go: [["Statistical learning", 02_statistical_learning]]
+- h: "No new days? Take turns"
+  p: ["In real life there is no box with two hundred extra days. So the forty are dealt into five piles. Four are for learning, the fifth is the exam, and each pile gets its turn. This is <strong>cross-validation</strong>.", "Here it picks degree 3 instead of 5. Not perfect, but far away from both bad ends."]
+  go: [["Resampling methods", 05_resampling]]
+- h: "Sold out: yes or no?"
+  p: ["Now the question is a different one: will the ice cream run out? The answer is no longer a number but yes or no. <strong>Logistic regression</strong> gives a probability. At 25.0 degrees it is half and half.", "Four of the forty days are judged wrongly: one missed, three false alarms. The two mistakes do not cost the same, and so one single error rate is not enough."]
+  go: [["Classification", 04_classification]]
+- h: "Twelve columns, two that matter"
+  p: ["Somebody adds ten more columns to the table, filled with dice. Plain regression happily uses all twelve. The <strong>lasso</strong> puts a price on every number that is not zero.", "If it is strict, only the temperature stays. If it is a little more generous, the sun joins. The dice come much later. In between lies a good model."]
+  go: [["Model selection and regularization", 06_model_selection]]
+- h: "Pieces that join smoothly"
+  p: ["One long formula for everything is clumsy. A <strong>spline</strong> takes a small curve for each section and joins them so that you do not feel the seams.", "And there it is, what the line could not see: sales are highest at 29 degrees, and after that people stay at home."]
+  go: [["Moving beyond linearity", 07_beyond_linearity]]
+- h: "Questions instead of formulas"
+  p: ["Warmer than 23.7 degrees? If so: more than seven and a half hours of sun? A <strong>decision tree</strong> cuts the days into boxes, and in each box it predicts the average.", "Everybody understands it at once. But change a few days, and the tree looks different."]
+  go: [["Tree-based methods", 08_tree_based_methods]]
+- h: "A hundred trees, one average"
+  p: ["That is just what we use. A hundred trees are grown on a hundred reshuffled tables, each a bit wrong in its own way. On average, much of it cancels out.", "One deep tree is off by 14.4 ice creams on new days, a hundred together by 12.9. You pay with the simple picture: nobody can read a hundred trees."]
+  go: [["Tree-based methods", 08_tree_based_methods]]
+- h: "The widest street"
+  p: ["Back to sold out or not, now with temperature and sun. Many borders would separate the two colours fairly well. The <strong>support vector machine</strong> looks for the widest street between them, and a few days may stand on it.", "Only the 19 circled days hold the street in place. You could throw the other 21 away, and nothing would move."]
+  go: [["Support vector machines", 09_support_vector_machines]]
+- h: "A net that draws its own border"
+  p: ["A <strong>neural network</strong> does not get the shape of the border from us. Six small units each draw a soft edge, and the net puts them together. It has 25 numbers, and it turns them until the colours fit.", "Now 3 days are on the wrong side instead of 5. With forty days that is little evidence. Networks shine when there are millions of rows."]
+  go: [["Deep learning", 10_deep_learning]]
+- h: "How long does a tub last?"
+  p: ["Each day has a tub of vanilla. On 25 of the 40 days the stall closes before it is empty. How long would it have lasted? We only know: longer than this.", "If you leave those days out, you get 4.6 hours. <strong>Survival analysis</strong> uses the half-known days as well and says 6.9 hours. Throwing away what is incomplete would have misled us."]
+  go: [["Survival analysis", 11_survival_analysis]]
+- h: "Now forget the answer"
+  p: ["Cover the column with the sales. What remains is temperature and sun. Do the days fall into groups by themselves? <strong>Clustering</strong> puts each day with its nearest centre and moves the centres until nothing changes.", "It always finds as many groups as you ask for. Whether they mean something, no number tells you. You have to look."]
+  go: [["Unsupervised learning", 12_unsupervised_learning]]
+- h: "A hundred superstitions"
+  p: ["Does it help to wear green socks? To feed the cat first? We test a hundred such ideas on the forty days, and each one is a column of dice. 3 of them pass the usual test of one in twenty.", "Whoever looks long enough finds something. So the bar must rise with the number of questions. With the strictest rule, one in two thousand, none is left."]
+  go: [["Multiple testing", 13_multiple_testing]]
+- h: "The whole sheet"
+  p: ["Sixteen pictures, and always the same forty dots. The methods have different names, but they keep asking the same thing: does it still hold on a day that nobody has seen yet?", "From here you can read the chapters in order, or look at the map with all 134 concepts."]
+  go: [["Start with chapter 1", 01_introduction], ["The map of 134 concepts", map], ["Find a method", finder]]

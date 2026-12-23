@@ -120,13 +120,13 @@
       var s = q.querySelector('strong');
       if (s && /one-sentence version|in one sentence/i.test(s.textContent)) q.classList.add('dek');
     });
-    $$('h2', content).forEach(function (h) {
+    $$('h2', content).filter(function (h) { return !h.closest('.tour, .ten'); }).forEach(function (h) {
       if (/^(Key Takeaways|Check Yourself|References|Further reading)/i.test(h.textContent.trim())) h.classList.add('h-end');
       if (/^Key Takeaways/i.test(h.textContent)) { var n = h.nextElementSibling; if (n && n.tagName === 'UL') n.classList.add('takeaways'); }
     });
     // section number as chapter.section, plus a dot plot of where this section sits in the chapter
     if (!document.body.classList.contains('is-home')) {
-      var secs = $$('h2', content).filter(function (h) { return !h.classList.contains('h-end') && !h.closest('.hs-head'); });
+      var secs = $$('h2', content).filter(function (h) { return !h.closest('.tour, .ten'); }).filter(function (h) { return !h.classList.contains('h-end') && !h.closest('.hs-head'); });
       secs.forEach(function (h, i) {
         var m = Math.min(secs.length, 14), dots = '';
         for (var d = 0; d < m; d++) dots += d === Math.min(i, m - 1) ? '●' : (d < i ? '•' : '·');

@@ -43,6 +43,13 @@ jobs:
       - name: Internal links and anchors
         run: python3 tools/check_links.py _site /machine-learning
 
+      - name: The Big Picture, the sources page and the owner's rules
+        run: |
+          pip install pyyaml
+          node tools/test_bigpic.js
+          python3 tools/build_sources.py --check
+          python3 tools/check_reader.py _site /machine-learning
+
       - name: Lab and instrument tests
         run: node tools/test_labs.js _site/assets/data/concepts.json
 

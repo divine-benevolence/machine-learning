@@ -26,6 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Schibsted+Grotesk:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/ml.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/tour.css' | relative_url }}">
   <script>
     window.MathJax = {
       tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
@@ -184,6 +185,7 @@
       </div>
       {%- endif %}
       {{ content }}
+      {% include ten.html %}
       {%- if is_chapter %}{% include related.html %}{% endif %}
     </article>
 

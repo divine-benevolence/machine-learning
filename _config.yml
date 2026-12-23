@@ -43,12 +43,14 @@ exclude:
   - vendor/
   - .github/
   - PROMPT.md
+  - CLAUDE.md
   - node_modules/
 
 # Navigation. Entries with url "" are part headers. `n` is the chapter number — chapter numbers
 # match the chapters of ISLP, so the book and this map can be read side by side.
 navigation:
   - { title: "Home", url: "/", n: "00" }
+  - { title: "The Big Picture", url: "/big_picture", n: "✦" }
   - { title: "I · Foundations", url: "" }
   - { title: "Introduction & Notation", url: "/01_introduction", n: "01" }
   - { title: "Statistical Learning", url: "/02_statistical_learning", n: "02" }
@@ -73,6 +75,7 @@ navigation:
   - { title: "Workflow Builder", url: "/workflows", n: "W" }
   - { title: "The Bench (labs)", url: "/labs", n: "L" }
   - { title: "Index A–Z", url: "/glossary", n: "I" }
+  - { title: "Sources & Further Reading", url: "/sources", n: "§" }
 
 defaults:
   - scope:

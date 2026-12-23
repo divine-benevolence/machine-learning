@@ -1,0 +1,43 @@
+# Each chapter told to a ten-year-old. Shown at the end of the page by _includes/ten.html. Key: file name. a: paragraphs, t: something to try.
+big_picture:
+  a: ["You have forty dots on a sheet of paper. One child puts a ruler through them. Another draws boxes. A third one colours groups. All look at the same dots, and each one sees something true.", "But careful: if you look long enough at clouds, you also see a dragon. So you always ask: is it still there when new dots come?"]
+  t: "Write down for ten days how warm it is and how many people you see on the street. Make a dot for each day. Can you see a line? What do you guess for tomorrow?"
+01_introduction:
+  a: ["If you know someone's shoe size, you can guess their height quite well. Not exactly, but better than with your eyes closed. You have seen many people and noticed something without anybody explaining it.", "This is what the whole book is about: noticing something in many examples, and then guessing cleverly. Sometimes there is an answer to guess. Sometimes you only want to sort things."]
+  t: "Measure the feet and the height of five people. Then measure only the foot of a sixth one, and guess their height. By how much were you wrong?"
+02_statistical_learning:
+  a: ["Someone learns all the answers of the practice sheet by heart and gets full marks. In the real test there are other questions, and they fail. Someone else noticed only: the answer is always even. That is too little.", "The best is in between: learn the pattern, not the sheet. And you can tell only with questions you have never seen."]
+  t: "Draw ten dots roughly along a curve. Lay a ruler through them, then a soft string, and then connect all of them exactly. Which one would fit an eleventh dot best?"
+03_linear_regression:
+  a: ["You stick many pins into a board and want to lay a stick between them so that it is close to all of them. Each pin pulls with a rubber band. Where the stick comes to rest, that is the best line.", "Now you can say: for each step to the right it goes up this much. And you can look at the pins which are far away, because they often tell the most interesting story."]
+  t: "Stick pins in cardboard and find the best line with a straw. Then pull one pin far away. How much does the straw turn?"
+04_classification:
+  a: ["Is this mushroom poisonous? You do not want a number, but yes or no. And yet it is good to know how sure somebody is. Quite sure is different from a little sure.", "There are two ways to be wrong: you throw away a good mushroom, or you eat a poisonous one. They are not equally bad. So you choose the border with care."]
+  t: "Sort a pile of leaves into tree A and tree B by their length only. Where do you draw the line? How many are wrong on each side?"
+05_resampling:
+  a: ["You want to know if you are well prepared, but you have only one practice sheet. So you cover one fifth of it, learn the rest, and test yourself on the covered part. Then you cover another fifth.", "After five rounds each question has been an exam question once. You have made five tests out of one sheet."]
+  t: "Learn ten words in five rounds: each time two are covered and are asked only at the end. Is your mark different from the one you get if you ask yourself what you just read?"
+06_model_selection:
+  a: ["You pack for a trip and may take as much as you like. Then your bag is full of nonsense. If each thing costs a coin, you suddenly think about it: do I need this?", "It is the same with the columns of a table. If each one costs something, only those stay that are really useful. And if the price is right, you find just what you need."]
+  t: "Pack for one night. You have six coins, and each thing costs one. What stays at home? And with three coins?"
+07_beyond_linearity:
+  a: ["A child grows fast, then slowly, then fast again, and at some time no more. A straight stick does not fit that. A bendy one does.", "But if it is too soft, it wobbles with every little mistake in measuring. So you put together a few short, bendy sticks and take care that there is no kink where they meet."]
+  t: "Bend a piece of wire along a drawn hill, once from one long piece, once from three short ones. Which one is easier, and where can you see the joins?"
+08_tree_based_methods:
+  a: ["Do you know the game where you guess an animal and may ask only yes-or-no questions? Does it fly? Is it bigger than a cat? After a few questions you know it.", "A computer can find good questions by itself. But one guesser is easily wrong. If a hundred guess, each a bit differently, and then vote, they are mostly right."]
+  t: "Play the guessing game with ten animals. Which first question cuts the pile exactly in half? That is the best one."
+09_support_vector_machines:
+  a: ["Two groups of children stand in the yard, and between them runs a road. You want the widest road possible, so that nobody gets run over. Only those at the edge decide how wide it can be. Those at the back do not matter.", "If the groups are mixed up, you may throw them into the air. Some fly higher, and then you can slide a sheet of paper between them. It sounds mad, but it works with numbers."]
+  t: "Lay blue and red buttons on the table and push two rulers between them as far apart as possible. Which buttons do the rulers touch? Take away one that is far from them. Does anything change?"
+10_deep_learning:
+  a: ["One person sees only edges. The next one hears about edges and says: that is an ear. The third one hears about ears and says: a cat. None of them can do it alone.", "A network is such a row of people. At first all talk nonsense. After each mistake everybody learns how much they had to do with it, and gets a little better."]
+  t: "Play it: the first one describes only lines and circles in a picture, the second makes parts of it, the third guesses the thing. Where does it go wrong most often?"
+11_survival_analysis:
+  a: ["How long does a soap bubble live? You watch ten. Three float over the fence. You do not know when they burst, but you know that they lived at least that long.", "If you simply forgot those three, you would believe that bubbles live for a shorter time than they do. So you count them as long as you see them, and then you put them aside."]
+  t: "Blow ten soap bubbles and count the seconds. Write a plus after those that you lost sight of. What would you say if you left those out?"
+12_unsupervised_learning:
+  a: ["You tip out a box of buttons and sort them. Nobody said how. By colour? By size? Both are right.", "A computer can sort like that as well. It lays together what is alike. But whether the piles make sense, it does not know. You have to look at them yourself."]
+  t: "Sort thirty small things from your room into three piles and let someone guess your rule. Then let them sort. Did they find the same piles?"
+13_multiple_testing:
+  a: ["Someone tosses a coin five times and gets heads five times. A miracle! But if a hundred people in a hall do it, it happens to about three of them, and that is quite normal.", "So always ask: how many did try? If someone only tells you about the one time that worked, you should not believe in magic."]
+  t: "Let everyone in your class or family toss a coin five times. Who gets five equal ones? Do they have magic hands? Let that person toss again."

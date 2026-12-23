@@ -11,7 +11,8 @@ description: "The ideas of An Introduction to Statistical Learning (ISLP), redra
 <h1 class="hh-title">Machine<br>Learnin<span class="hl">g</span></h1>
 <p class="hh-dek">The index of <em>An Introduction to Statistical Learning</em> is a map of the field in disguise. Here it is drawn out: 134 concepts — methods, diagnostics, metrics and ideas, from least squares to the false discovery rate — each on a spec card that says what it is for, what it assumes and what it works with, most of them with an interactive figure or a lab, and every number computed by code that has been run.</p>
 <div class="hh-cta">
-<a class="primary" href="01_introduction.html">Start reading →</a>
+<a class="primary" href="big_picture.html">See the big picture →</a>
+<a href="01_introduction.html">Start with chapter 1</a>
 <a href="map.html">The Map of 134</a>
 <a href="finder.html">Find a method</a>
 </div>
