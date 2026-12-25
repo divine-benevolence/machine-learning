@@ -185,7 +185,7 @@ y = np.array([1, 0, 1, 0, 1, 0, 1, 0])                      # 1 = positive revie
 vec = CountVectorizer(binary=True)
 X = vec.fit_transform(docs)
 print(f"{X.shape[0]} documents x {X.shape[1]}-word dictionary; matrix is {100 * (1 - X.nnz / np.prod(X.shape)):.0f}% zeros")
-clf = LogisticRegression(penalty='l1', C=10, solver='liblinear', random_state=0).fit(X, y)
+clf = LogisticRegression(l1_ratio=1, C=10, solver='liblinear', random_state=0).fit(X, y)
 w = dict(zip(vec.get_feature_names_out(), clf.coef_.ravel()))
 print("non-zero lasso weights:", {k: round(float(v), 2) for k, v in sorted(w.items(), key=lambda kv: kv[1]) if v != 0})
 ```
