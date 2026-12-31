@@ -18,6 +18,8 @@ Everything so far has been supervised: there was a response, and the goal was to
 
 ## Principal components analysis
 
+<details class="walk" id="walk-pca" data-walk="ml/pca"><summary>Principal components: the direction with the most variation</summary></details>
+
 {% include spec.html id="pca" %}
 
 With $$p$$ variables there are $$\binom p2$$ scatter plots — 153 for the 18 variables in the College data — and none of them shows the whole picture. **Principal components analysis** finds a small number of dimensions that are as interesting as possible, where interesting means *variable*. The first principal component is the normalized linear combination of the (centred) variables with the largest variance:
@@ -110,6 +112,8 @@ Standardized, the first two components explain 58 % of the variance and the elbo
 
 ## PCA as low-rank approximation
 
+<details class="walk" id="walk-svd" data-walk="prune/svd"><summary>Truncated SVD: one large matrix becomes two thin ones</summary></details>
+
 {% include spec.html id="lowrank" %}
 
 There is a second, equally useful reading. The first $$M$$ score and loading vectors give the best $$M$$-dimensional approximation of the data in squared error:
@@ -164,6 +168,8 @@ Mean imputation carries no information about the hidden entries — its correlat
 ## Clustering
 
 Clustering looks for subgroups — clusters — of observations that are similar to each other and different from the rest. PCA finds a low-dimensional representation that explains variance; clustering finds homogeneous groups. Both are useful for the same data: cancer subtypes among tumour samples, market segments among customers.
+
+<details class="walk" id="walk-kmeans" data-walk="ml/kmeans"><summary>K-means: move the centres until nothing changes</summary></details>
 
 ### K-means clustering
 

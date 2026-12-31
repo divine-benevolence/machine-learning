@@ -33,3 +33,12 @@ python3 tools/check_links.py _site /machine-learning
 - `_data/concepts.yml`: the 134 concepts of the Map, the Finder and the spec cards. `_data/labs.yml` lists every lab.
 - `warmth.js` (the sepia slider) and `footbar.js` (star, bookmark, share, cite, visitor count) are the same file in every
   guide: change them everywhere at once. `_includes/seo.html` writes the preview card and citation tags.
+
+## Step-by-step walkthroughs
+
+- `<details class="walk" id="walk-ID" data-walk="PACK/ID"><summary>Title</summary></details>` on one line, with a blank line on both sides. It is always
+  closed at first. Opened, it lists every step with its formula and variables, then runs the same steps on real tensors: each formula is
+  drawn with the tensors in the places of their names, and large tensors as a stack of channels.
+- `assets/js/walk.js` is the engine and explains the format at the top; `assets/css/walk.css` its look. Packs here: `walk-ml.js`, `walk-prune.js`, `walk-train.js`, `walk-vision.js`.
+  Engine, style, packs and `tools/test_walks.js` are the same files in every guide: change them everywhere at once.
+- `node tools/test_walks.js` runs every walkthrough with every setting. Numbers are computed in the page, never typed.

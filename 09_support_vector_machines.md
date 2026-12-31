@@ -44,6 +44,8 @@ The solution depends only on the few points that lie exactly on the margin — t
 
 ## The support vector classifier
 
+<details class="walk" id="walk-svm" data-walk="ml/svm"><summary>Support vector machine: only the points near the border count</summary></details>
+
 {% include spec.html id="svc" %}
 
 The **support vector classifier**, or soft-margin classifier, allows some observations to be on the wrong side of the margin, or even of the hyperplane, in exchange for a wider, more robust margin:

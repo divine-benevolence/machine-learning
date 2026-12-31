@@ -152,6 +152,8 @@ Comparing the five managers with each other is a different family — ten pairwi
 
 ## The false discovery rate
 
+<details class="walk" id="walk-bh" data-walk="ml/bh"><summary>Benjamini–Hochberg: many tests, few false alarms</summary></details>
+
 {% include spec.html id="fdr" %}
 
 When $$m$$ is in the thousands, controlling the FWER is too strict: it asks that *no* false positive occur, so it rejects almost nothing. Often we can tolerate some false positives as long as most discoveries are real — a list of genes for a lab to follow up, managers for an analyst to examine. The **false discovery rate** is the expected proportion of rejections that are false,

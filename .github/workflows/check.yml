@@ -52,6 +52,8 @@ jobs:
 
       - name: Lab and instrument tests
         run: node tools/test_labs.js _site/assets/data/concepts.json
+      - name: Step-by-step walkthroughs compute, and every one that is used exists
+        run: node tools/test_walks.js
 
   snippets:
     # Re-runs every executable Python block and reports blocks whose printed output no longer matches.

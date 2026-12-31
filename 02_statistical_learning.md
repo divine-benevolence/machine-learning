@@ -201,6 +201,8 @@ plays the role of irreducible error. We can only compute it in simulations, wher
 
 ## K-nearest neighbours
 
+<details class="walk" id="walk-knn" data-walk="ml/knn"><summary>K-nearest neighbours: ask those who are most alike</summary></details>
+
 {% include spec.html id="knn" %}
 
 Real data do not come with conditional probabilities attached, so classifiers must estimate them. The simplest way is to look at what happened to similar observations. **K-nearest neighbours** finds the K training points closest to $$x_0$$ — the neighbourhood $$\mathcal N_0$$ — and estimates each class probability by the fraction of neighbours in that class:

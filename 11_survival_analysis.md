@@ -53,6 +53,8 @@ Sixty per cent of the patients are censored, many after long follow-up — exact
 
 ## The Kaplan–Meier survival curve
 
+<details class="walk" id="walk-km" data-walk="ml/km"><summary>Kaplan–Meier: survival when some leave the study</summary></details>
+
 {% include spec.html id="km" %}
 
 The **survival function** $$S(t) = \Pr(T > t)$$ is the probability of surviving beyond time $$t$$. Order the distinct death times $$d_1 < d_2 < \cdots < d_K$$; let $$q_k$$ be the number of deaths at $$d_k$$ and $$r_k$$ the number **at risk** — alive and still in the study — just before it. Surviving past $$d_k$$ requires surviving each earlier death time, so by the law of total probability

@@ -27,6 +27,8 @@ With a binary response coded 0/1, least squares does estimate $$\Pr(Y = 1 \mid X
 
 ## Logistic regression
 
+<details class="walk" id="walk-logistic" data-walk="ml/logistic"><summary>Logistic regression: one step of learning a probability</summary></details>
+
 {% include spec.html id="logit" %}
 
 Logistic regression models the probability with the logistic function, which maps any real number into (0, 1):
@@ -131,6 +133,8 @@ Only differences between classes are identified: adding the same vector to every
 
 ## Generative models: discriminant analysis and naive Bayes
 
+<details class="walk" id="walk-bayes" data-walk="ml/bayes"><summary>Bayes: how one piece of evidence changes a belief</summary></details>
+
 {% include spec.html id="gendisc" %}
 
 Logistic regression models $$\Pr(Y \mid X)$$ directly. The alternative is to model the distribution of the predictors within each class, $$f_k(x)$$, and the prior probability of each class, $$\pi_k$$, and then flip them with **Bayes’ theorem**:
@@ -162,6 +166,10 @@ which is linear in $$x$$. With one predictor and equal priors, the boundary is s
 **Naive Bayes** makes a different simplification: within each class, the predictors are independent, so $$f_k(x)$$ is a product of $$p$$ one-dimensional densities. Each can be a normal, a kernel density estimate or, for a qualitative predictor, a table of proportions. The assumption is almost never true, but it removes all covariance parameters: the bias it adds is often smaller than the variance it saves, especially when $$p$$ is large relative to $$n$$.
 
 ## Judging a classifier
+
+<details class="walk" id="walk-confusion" data-walk="ml/confusion"><summary>From four counts to every classification score</summary></details>
+
+<details class="walk" id="walk-roc" data-walk="ml/roc"><summary>ROC and AUC: grade the ranking, not the threshold</summary></details>
 
 {% include spec.html id="confmat" %}
 

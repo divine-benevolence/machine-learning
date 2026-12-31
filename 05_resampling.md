@@ -98,6 +98,8 @@ The two columns agree to every printed digit: one fit does the work of 392. LOOC
 
 ## k-fold cross-validation
 
+<details class="walk" id="walk-cv" data-walk="ml/cv"><summary>Cross-validation: every point is a test point once</summary></details>
+
 {% include spec.html id="kfold" %}
 
 **k-fold CV** splits the data into $$k$$ folds of roughly equal size, holds out each fold in turn, and averages the $$k$$ test errors:
@@ -225,6 +227,8 @@ The labels are pure noise, yet the wrong procedure reports a classifier that is 
 </div>
 
 ## The bootstrap
+
+<details class="walk" id="walk-bootstrap" data-walk="ml/bootstrap"><summary>The bootstrap: how sure is this number?</summary></details>
 
 {% include spec.html id="bootstrap" %}
 

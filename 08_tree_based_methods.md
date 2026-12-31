@@ -116,6 +116,8 @@ Grown until leaves hold five houses, the tree has 82 leaves. Cross-validation pr
 
 ## Classification trees
 
+<details class="walk" id="walk-tree" data-walk="ml/tree"><summary>A decision tree: find the best question</summary></details>
+
 {% include spec.html id="clstree" %}
 
 For a qualitative response, predict the most common class in each leaf. Growing the tree needs a criterion more sensitive than the classification error rate, which barely changes for most splits. Two are standard, both small when a node is dominated by one class:
@@ -186,6 +188,8 @@ Bagged trees are correlated: if one predictor is strong, almost every tree split
 <div class="lab" data-lab="ensemble" id="lab-ensemble"><noscript>Interactive ensemble lab: test error against the number of trees for bagging, a random forest and boosting, with a single tree for reference.</noscript></div>
 
 ## Boosting
+
+<details class="walk" id="walk-boosting" data-walk="ml/boosting"><summary>Gradient boosting: each small tree repairs what is still wrong</summary></details>
 
 {% include spec.html id="boosting" %}
 

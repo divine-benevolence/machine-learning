@@ -101,6 +101,8 @@ which is 0.544 here. In simple regression $$R^2$$ equals the squared correlation
 
 ## Multiple linear regression
 
+<details class="walk" id="walk-ols" data-walk="ml/ols"><summary>Least squares and ridge: solve for the best line at once</summary></details>
+
 {% include spec.html id="mlr" %}
 
 With $$p$$ predictors, $$Y = \beta_0 + \beta_1 X_1 + \cdots + \beta_p X_p + \varepsilon$$, and each $$\beta_j$$ is the average change in $$Y$$ for a one-unit increase in $$X_j$$ **holding all other predictors fixed**. Least squares still minimises RSS; in matrix form the solution is

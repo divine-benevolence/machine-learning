@@ -153,6 +153,8 @@ The cross-validation curve is typically flat near its minimum, and the minimum�
 
 Subset selection is a discrete process — a predictor is in or out — and discrete processes have high variance. Shrinkage keeps all $$p$$ predictors but pulls their coefficients toward zero.
 
+<details class="walk" id="walk-ols" data-walk="ml/ols"><summary>Least squares and ridge: solve for the best line at once</summary></details>
+
 {% include spec.html id="ridge" %}
 
 Ridge regression minimises
@@ -170,6 +172,8 @@ Why does biasing the coefficients help? Because least-squares variance explodes 
 Least-squares coefficients scale inversely with their predictor: measure income in thousands rather than dollars and its coefficient is multiplied by 1000, the fit unchanged. The ridge penalty does not have this property — a coefficient in small units is penalized more. So standardize every predictor to standard deviation one before fitting, and do it inside each cross-validation fold.
 
 ## The lasso
+
+<details class="walk" id="walk-lasso" data-walk="ml/lasso"><summary>The lasso: coefficients that become exactly zero</summary></details>
 
 {% include spec.html id="lasso" %}
 

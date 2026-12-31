@@ -111,6 +111,8 @@ On 900 training digits of 8 × 8 pixels, multinomial logistic regression already
 
 ## Convolutional neural networks
 
+<details class="walk" id="walk-conv2d" data-walk="vision/conv2d"><summary>Convolution: one small window, moved over the image</summary></details>
+
 {% include spec.html id="cnn" %}
 
 Images have structure a fully connected network ignores: nearby pixels are related, and a pattern means the same thing wherever it appears. **Convolutional neural networks** build that in. A **convolution layer** slides small filters over the image; a **pooling layer** condenses the result; stacks of the two turn pixels into edges, edges into textures, textures into object parts, and a final fully connected layer with a softmax classifies.
@@ -249,6 +251,8 @@ Since 2017, sequence modelling has been dominated by **attention**: rather than 
 Networks shine when the signal-to-noise ratio is high, the data are large, and the inputs have structure a convolution or recurrence can exploit — images, audio, text. On tabular data with modest $$n$$, a lasso, a GAM or a boosted ensemble is usually as accurate, far cheaper and easier to explain. ISLP’s advice, which the Hitters comparison above illustrates, is Occam’s razor: if a simpler method performs as well, use it.
 
 ## Fitting a network
+
+<details class="walk" id="walk-backprop" data-walk="train/backprop"><summary>Backpropagation through two layers, number by number</summary></details>
 
 {% include spec.html id="backprop" %}
 
